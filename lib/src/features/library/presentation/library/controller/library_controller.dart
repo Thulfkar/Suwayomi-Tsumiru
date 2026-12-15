@@ -43,6 +43,22 @@ int compareTitlesFolded(String a, String b) => removeDiacritics(
   a.toLowerCase(),
 ).compareTo(removeDiacritics(b.toLowerCase()));
 
+/// Per-series statuses (MangaUpdates first), watched only while a status
+/// filter, the Completed filter or a status: search needs them.
+Map<int, String> _watchLibraryStatuses(
+  Ref ref, {
+  required Map<String, bool?> statusFilters,
+  required bool? completed,
+  required String? query,
+}) {
+  final needed =
+      completed != null ||
+      statusFilters.values.any((value) => value != null) ||
+      (query?.toLowerCase().contains('status:') ?? false);
+  if (!needed) return const {};
+  return ref.watch(libraryStatusesProvider).value ?? const {};
+}
+
 List<MangaDto> applyLibraryFilterSort(
   List<MangaDto> input, {
   Set<int>? mangaIds,
@@ -68,6 +84,9 @@ List<MangaDto> applyLibraryFilterSort(
   bool? duplicateChapters,
   Map<String, bool?> statusFilters = const {},
   Map<String, bool?> sourceFilters = const {},
+  // Per-series status from libraryStatusesProvider (MangaUpdates first);
+  // a series missing here falls back to its source status.
+  Map<int, String> statuses = const {},
   int seed = 0,
   bool ignoreFilters = false,
   bool fuzzySearch = false,
@@ -84,14 +103,21 @@ List<MangaDto> applyLibraryFilterSort(
   final filterTagsExcludeLower = filterTagsExclude
       .map((e) => e.toLowerCase())
       .toSet();
+  // Filters saved with older status names (e.g. PUBLISHING_FINISHED) fold
+  // into the same five statuses the series are compared by.
+  final libraryStatusFilters = {
+    for (final entry in statusFilters.entries)
+      libraryStatusGroup(entry.key): entry.value,
+  };
+  String statusOf(MangaDto manga) =>
+      statuses[manga.id] ?? libraryStatusGroup(manga.status.name);
+  LibraryFilterFields fieldsOf(MangaDto manga) =>
+      manga.filterFields(trackerNames).withStatus(statusOf(manga));
 
   bool filter(MangaDto manga) {
     if (mangaIds != null && !mangaIds.contains(manga.id)) return false;
     if (ignoreFilters && !searchQuery.isEmpty) {
-      return searchQuery.matches(
-        manga.filterFields(trackerNames),
-        fuzzy: fuzzySearch,
-      );
+      return searchQuery.matches(fieldsOf(manga), fuzzy: fuzzySearch);
     }
     bool matches(Map<String, bool?> filters, String value) {
       final included = filters.entries.where((e) => e.value == true);
@@ -103,7 +129,7 @@ List<MangaDto> applyLibraryFilterSort(
         (manga.hasDuplicateChapters ?? false) != duplicateChapters) {
       return false;
     }
-    if (!matches(statusFilters, manga.status.name) ||
+    if (!matches(libraryStatusFilters, statusOf(manga)) ||
         !matches(sourceFilters, manga.sourceId)) {
       return false;
     }
@@ -116,7 +142,7 @@ List<MangaDto> applyLibraryFilterSort(
       return false;
     }
     if (mangaFilterCompleted != null &&
-        (mangaFilterCompleted ^ (manga.status.name == "COMPLETED"))) {
+        (mangaFilterCompleted ^ (statusOf(manga) == 'COMPLETED'))) {
       return false;
     }
     // Started requires a completed chapter; partial page progress does not count.
@@ -137,7 +163,7 @@ List<MangaDto> applyLibraryFilterSort(
             isAdultManga(manga.source?.contentWarning, manga.genre))) {
       return false;
     }
-    final fields = manga.filterFields(trackerNames);
+    final fields = fieldsOf(manga);
     if (mangaFilterMinRating > 0 &&
         (fields.rating ?? 0) < mangaFilterMinRating) {
       return false;
@@ -241,8 +267,8 @@ List<MangaDto> applyLibraryFilterSort(
             (int.tryParse(m1.chaptersLastFetchedAt ?? '0') ?? 0).compareTo(
               int.tryParse(m2.chaptersLastFetchedAt ?? '0') ?? 0,
             ),
-          MangaSort.rating => (m1.metaData.rating ?? 0).compareTo(
-            m2.metaData.rating ?? 0,
+          MangaSort.rating => m1.metaData.personalScore.compareTo(
+            m2.metaData.personalScore,
           ),
           MangaSort.lastRead =>
             (int.tryParse(m1.user.lastReadChapter?.user.lastReadAt ?? '0') ?? 0)
@@ -424,6 +450,12 @@ class CategoryMangaListWithQueryAndFilter
               duplicateChapters: options.duplicate,
               statusFilters: options.status!,
               sourceFilters: options.source!,
+              statuses: _watchLibraryStatuses(
+                ref,
+                statusFilters: options.status!,
+                completed: mangaFilterCompleted,
+                query: query,
+              ),
               mangaFilterUnread: mangaFilterUnread,
               mangaFilterDownloaded: mangaFilterDownloaded,
               mangaFilterCompleted: mangaFilterCompleted,
@@ -533,11 +565,23 @@ class LibraryMangaFilterLewd extends _$LibraryMangaFilterLewd
   bool? build() => initialize(DBKeys.mangaFilterLewd);
 }
 
+/// Minimum personal score out of 10 (0 = off). A minimum saved before scores
+/// existed was in stars, so it carries over doubled.
 @riverpod
 class LibraryMangaFilterMinRating extends _$LibraryMangaFilterMinRating
     with SharedPreferenceClientMixin<int> {
   @override
-  int? build() => initialize(DBKeys.mangaFilterMinRating);
+  int? build() {
+    final legacyStars =
+        ref
+            .watch(sharedPreferencesProvider)
+            .getInt(DBKeys.mangaFilterMinRating.name) ??
+        0;
+    return initialize(
+      DBKeys.mangaFilterMinScore,
+      initial: (legacyStars.clamp(0, 5) * 2),
+    );
+  }
 }
 
 @riverpod
@@ -874,6 +918,12 @@ class GroupedMangaListWithQueryAndFilter
               duplicateChapters: ref.watch(libraryDuplicateChaptersProvider),
               statusFilters: ref.watch(libraryEntryFiltersProvider('status')),
               sourceFilters: ref.watch(libraryEntryFiltersProvider('source')),
+              statuses: _watchLibraryStatuses(
+                ref,
+                statusFilters: ref.watch(libraryEntryFiltersProvider('status')),
+                completed: mangaFilterCompleted,
+                query: query,
+              ),
               mangaFilterUnread: mangaFilterUnread,
               mangaFilterDownloaded: mangaFilterDownloaded,
               mangaFilterCompleted: mangaFilterCompleted,

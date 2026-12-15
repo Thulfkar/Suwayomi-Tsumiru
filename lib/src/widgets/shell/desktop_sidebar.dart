@@ -108,15 +108,26 @@ class DesktopSidebar extends ConsumerWidget {
     // Switch content at the animated width midpoint; keep Settings mapped to the hidden More branch.
     final path = GoRouter.maybeOf(context)?.state.uri.path ?? '';
     final onPhoneHistory = path == const HistoryRoute().location;
+    // Statistics lives under More but has its own foot row on desktop.
+    final onStatistics = path == const StatisticsRoute().location;
     bool isSettingsPath(String p) =>
         p.startsWith('${const MoreRoute().location}/') &&
-        p != const HistoryRoute().location;
+        p != const HistoryRoute().location &&
+        !onStatistics;
+    // Rows map to shell branches by branchIndex (Upcoming is branch 6 but
+    // listed third), so list position and branch index can differ.
+    final matchedRow = navList.indexWhere(
+      (d) => d.branchIndex == selectedIndex,
+    );
     final settingsSelected =
-        (selectedIndex >= navList.length || isSettingsPath(path)) &&
-        !onPhoneHistory;
-    final destSelected = selectedIndex < navList.length
-        ? selectedIndex
-        : (onPhoneHistory ? 2 : -1);
+        (matchedRow == -1 || isSettingsPath(path)) &&
+        !onPhoneHistory &&
+        !onStatistics;
+    final destSelected = matchedRow != -1
+        ? matchedRow
+        : (onPhoneHistory
+              ? navList.indexWhere((d) => d.motion == NavMotion.history)
+              : -1);
     final incognito = ref.watch(incognitoModeProvider);
     void toggleIncognito() => ref.read(incognitoModeProvider.notifier).toggle();
 
@@ -212,7 +223,7 @@ class DesktopSidebar extends ConsumerWidget {
             newChapters,
           ),
         ),
-        onTap: () => onDestinationSelected(index),
+        onTap: () => onDestinationSelected(data.branchIndex),
         gapBelow: index == navList.length - 1 ? 0 : rowGap,
       );
     }
@@ -233,6 +244,24 @@ class DesktopSidebar extends ConsumerWidget {
           onChanged: (_) => toggleIncognito(),
         ),
         onTap: toggleIncognito,
+        gapBelow: rowGap,
+      );
+    }
+
+    // Desktop has no More tab, so Statistics gets a foot row of its own.
+    Widget statisticsRow(bool showExpanded) {
+      final rowGap = showExpanded ? _rowGap : _collapsedRowGap;
+      return shellRow(
+        showExpanded: showExpanded,
+        selected: onStatistics,
+        label: context.l10n.statistics,
+        icon: Icon(
+          FluentIcons.data_bar_vertical_24_regular,
+          color: onStatistics
+              ? (navFill != null ? cs.onSurface : cs.primary)
+              : cs.onSurface,
+        ),
+        onTap: () => const StatisticsRoute().push(context),
         gapBelow: rowGap,
       );
     }
@@ -323,6 +352,7 @@ class DesktopSidebar extends ConsumerWidget {
                               ...destinationRows,
                               if (showFoot) ...[
                                 footDivider,
+                                statisticsRow(showExpanded),
                                 incognitoRow(showExpanded),
                                 settingsRow(showExpanded),
                               ],
@@ -343,6 +373,7 @@ class DesktopSidebar extends ConsumerWidget {
                             ),
                             if (showFoot) ...[
                               footDivider,
+                              statisticsRow(showExpanded),
                               incognitoRow(showExpanded),
                               settingsRow(showExpanded),
                             ],

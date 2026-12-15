@@ -23,6 +23,7 @@ import 'package:tsumiru/src/features/browse_center/presentation/global_search/co
 import 'package:tsumiru/src/features/browse_center/presentation/global_search/global_search_screen.dart';
 import 'package:tsumiru/src/features/browse_center/presentation/source/controller/source_controller.dart';
 import 'package:tsumiru/src/features/hotkeys/presentation/global_shortcut_host.dart';
+import 'package:tsumiru/src/features/manga_book/data/mangaupdates/mangaupdates_repository.dart';
 import 'package:tsumiru/src/features/manga_book/data/recommendations/recommendation_repository.dart';
 import 'package:tsumiru/src/features/manga_book/data/updates/updates_repository.dart';
 import 'package:tsumiru/src/features/manga_book/domain/chapter/chapter_model.dart';
@@ -248,6 +249,7 @@ Future<GoRouter> _pump(
           mangaId: 1,
         ).overrideWith((ref) => _chapters[1]),
         mangaNextUpdateProvider(mangaId: 1).overrideWith((ref) => null),
+        mangaUpdatesInfoProvider(mangaId: 1).overrideWith((ref) async => null),
         recommendationSetupProvider(1).overrideWith((ref) async => null),
         pinnedSourcesProvider.overrideWith((ref) => const <SourceDto>[]),
         globalSearchScopeProvider.overrideWith(_Scope.new),

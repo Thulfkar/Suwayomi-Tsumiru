@@ -23,6 +23,7 @@ import '../../../../../utils/theme/brand.dart';
 import '../../../../../widgets/desktop/desktop_page_frame.dart';
 import '../../../../../widgets/web_route_link.dart';
 import '../../../../offline/presentation/offline_save_button.dart';
+import '../../../data/mangaupdates/mangaupdates_repository.dart';
 import '../../../domain/chapter/chapter_model.dart';
 import '../../../domain/downloads/downloads_model.dart';
 import '../../../domain/manga/manga_model.dart';
@@ -78,6 +79,20 @@ class ChapterListTile extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (!desktop) return _phoneTile(context, ref);
     return _desktopRow(context, ref);
+  }
+
+  /// When the chapter came out: MangaUpdates' release date for its number when
+  /// MangaUpdates lists one, else the source's upload date.
+  String _releaseLabel(BuildContext context, WidgetRef ref) {
+    final day = ref.watch(
+      mangaUpdatesInfoProvider(
+        mangaId: manga.id,
+      ).select((info) => info.value?.releaseDayFor(chapter.chapterNumber)),
+    );
+    final ms = day == null
+        ? int.tryParse(chapter.uploadDate)
+        : DateTime(day.year, day.month, day.day, 12).millisecondsSinceEpoch;
+    return ms.toDaysAgo(context);
   }
 
   Future<void> _runSwipeAction(
@@ -202,7 +217,7 @@ class ChapterListTile extends HookConsumerWidget {
             TextSpan(
               children: [
                 TextSpan(
-                  text: int.tryParse(chapter.uploadDate).toDaysAgo(context),
+                  text: _releaseLabel(context, ref),
                   style: TextStyle(
                     color: chapter.user.isRead.ifNull() ? readColor : null,
                   ),
@@ -378,121 +393,122 @@ class ChapterListTile extends HookConsumerWidget {
                         ),
                       ),
                       child: Row(
-                      children: [
-                        if (selectionMode)
-                          Checkbox(
-                            value: isSelected,
-                            visualDensity: VisualDensity.compact,
-                            onChanged: (_) => toggleSelect(chapter),
-                          )
-                        else
-                          SizedBox(width: desktopPageLineStart(context, 13)),
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: read ? readColor : null,
+                        children: [
+                          if (selectionMode)
+                            Checkbox(
+                              value: isSelected,
+                              visualDensity: VisualDensity.compact,
+                              onChanged: (_) => toggleSelect(chapter),
+                            )
+                          else
+                            SizedBox(width: desktopPageLineStart(context, 13)),
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: read ? readColor : null,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        SizedBox(
-                          width: 96,
-                          child: Text(
-                            scanlator,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: read ? readColor : cs.onSurfaceVariant,
+                          SizedBox(
+                            width: 96,
+                            child: Text(
+                              scanlator,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: read ? readColor : cs.onSurfaceVariant,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        SizedBox(
-                          width: 92,
-                          child: Text(
-                            int.tryParse(chapter.uploadDate).toDaysAgo(context),
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: read ? readColor : cs.onSurfaceVariant,
+                          SizedBox(
+                            width: 92,
+                            child: Text(
+                              _releaseLabel(context, ref),
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: read ? readColor : cs.onSurfaceVariant,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                        SizedBox(
-                          width: 32,
-                          child: bookmarked
-                              ? AnimatedScale(
-                                  scale: popping.value ? 1.35 : 1.0,
-                                  duration: const Duration(milliseconds: 180),
-                                  child: IconButton(
-                                    iconSize: 20,
-                                    padding: EdgeInsets.zero,
-                                    tooltip: context.l10n.removeBookmark,
-                                    onPressed: toggleBookmark,
-                                    icon: Icon(
-                                      FluentIcons.bookmark_24_filled,
-                                      color: cs.primary,
-                                    ),
-                                  ),
-                                )
-                              : showHoverActions
-                              ? AnimatedScale(
-                                  scale: popping.value ? 1.35 : 1.0,
-                                  duration: const Duration(milliseconds: 180),
-                                  child: IconButton(
-                                    iconSize: 20,
-                                    padding: EdgeInsets.zero,
-                                    tooltip: context.l10n.bookmark,
-                                    onPressed: toggleBookmark,
-                                    icon: Icon(
-                                      FluentIcons.bookmark_24_regular,
-                                      color: cs.onSurfaceVariant,
-                                    ),
-                                  ),
-                                )
-                              : null,
-                        ),
-                        SizedBox(
-                          width: 32,
-                          child: OfflineSaveButton(chapterId: chapter.id),
-                        ),
-                        if (!manga.isLocalSource)
                           SizedBox(
                             width: 32,
-                            child: DownloadStatusIcon(
-                            updateData: updateData,
-                            chapter: chapter,
-                            mangaId: manga.id,
-                            isDownloaded: chapter.user.isDownloaded.ifNull(),
+                            child: bookmarked
+                                ? AnimatedScale(
+                                    scale: popping.value ? 1.35 : 1.0,
+                                    duration: const Duration(milliseconds: 180),
+                                    child: IconButton(
+                                      iconSize: 20,
+                                      padding: EdgeInsets.zero,
+                                      tooltip: context.l10n.removeBookmark,
+                                      onPressed: toggleBookmark,
+                                      icon: Icon(
+                                        FluentIcons.bookmark_24_filled,
+                                        color: cs.primary,
+                                      ),
+                                    ),
+                                  )
+                                : showHoverActions
+                                ? AnimatedScale(
+                                    scale: popping.value ? 1.35 : 1.0,
+                                    duration: const Duration(milliseconds: 180),
+                                    child: IconButton(
+                                      iconSize: 20,
+                                      padding: EdgeInsets.zero,
+                                      tooltip: context.l10n.bookmark,
+                                      onPressed: toggleBookmark,
+                                      icon: Icon(
+                                        FluentIcons.bookmark_24_regular,
+                                        color: cs.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  )
+                                : null,
                           ),
+                          SizedBox(
+                            width: 32,
+                            child: OfflineSaveButton(chapterId: chapter.id),
                           ),
-                        SizedBox(
-                          width: 32,
-                          child: Visibility(
-                            visible: showHoverActions,
-                            maintainSize: true,
-                            maintainState: true,
-                            maintainAnimation: true,
-                            child: Focus(
-                              focusNode: optionsFocus,
-                              onFocusChange: (v) => optionsFocused.value = v,
-                              child: IconButton(
-                                key: optionsButtonKey,
-                                iconSize: 20,
-                                padding: EdgeInsets.zero,
-                                tooltip: context.l10n.more,
-                                onPressed: openOptions,
-                                icon: Icon(
-                                  FluentIcons.more_vertical_24_regular,
-                                  color: cs.onSurfaceVariant,
+                          if (!manga.isLocalSource)
+                            SizedBox(
+                              width: 32,
+                              child: DownloadStatusIcon(
+                                updateData: updateData,
+                                chapter: chapter,
+                                mangaId: manga.id,
+                                isDownloaded: chapter.user.isDownloaded
+                                    .ifNull(),
+                              ),
+                            ),
+                          SizedBox(
+                            width: 32,
+                            child: Visibility(
+                              visible: showHoverActions,
+                              maintainSize: true,
+                              maintainState: true,
+                              maintainAnimation: true,
+                              child: Focus(
+                                focusNode: optionsFocus,
+                                onFocusChange: (v) => optionsFocused.value = v,
+                                child: IconButton(
+                                  key: optionsButtonKey,
+                                  iconSize: 20,
+                                  padding: EdgeInsets.zero,
+                                  tooltip: context.l10n.more,
+                                  onPressed: openOptions,
+                                  icon: Icon(
+                                    FluentIcons.more_vertical_24_regular,
+                                    color: cs.onSurfaceVariant,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                     ),
                     if (isCurrent &&
                         chapter.pageCount > 0 &&

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tsumiru/src/features/manga_book/data/mangaupdates/mangaupdates_repository.dart';
 import 'package:tsumiru/src/features/manga_book/domain/manga/manga_model.dart';
 import 'package:tsumiru/src/features/manga_book/presentation/manga_details/controller/manga_details_controller.dart';
 import 'package:tsumiru/src/features/manga_book/presentation/manga_details/controller/next_update_controller.dart';
@@ -30,6 +31,8 @@ void main() {
         overrides: [
           sharedPreferencesProvider.overrideWithValue(preferences),
           mangaNextUpdateProvider(mangaId: 1).overrideWith((ref) => null),
+          mangaUpdatesInfoProvider(mangaId: 1)
+              .overrideWith((ref) async => null),
           mangaWithIdProvider(mangaId: 1).overrideWith(_LibraryManga.new),
           offlineEnabledProvider.overrideWithValue(false),
         ],

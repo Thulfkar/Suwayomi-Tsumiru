@@ -2387,6 +2387,131 @@
   "@seriesTagsMore": {"placeholders": {"count": {"type": "int"}}},
   "seriesNextChapterExpected": "Next chapter expected {days, plural, =0{soon} =1{in 1 day} other{in {days} days}}",
   "@seriesNextChapterExpected": {"placeholders": {"days": {"type": "int"}}},
+  "mangaUpdates": "MangaUpdates",
+  "builtInFlareSolverr": "Built-in FlareSolverr",
+  "builtInFlareSolverrUnavailable": "Runs only in the Windows app, on the PC with your server. Turn it on there; this device then uses it through the FlareSolverr switch below.",
+  "builtInFlareSolverrOff": "Off. Turn on to start FlareSolverr on this PC and point your server at it.",
+  "builtInFlareSolverrStarting": "Starting FlareSolverr…",
+  "builtInFlareSolverrStopping": "Stopping FlareSolverr…",
+  "builtInFlareSolverrNotRunning": "On, but FlareSolverr isn't answering. Switch it off and on to restart it.",
+  "builtInFlareSolverrRunning": "Running at {url}; keeps running after the app closes",
+  "@builtInFlareSolverrRunning": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "builtInFlareSolverrRemoteServer": "Running, but your server isn't on this PC: set its FlareSolverr URL to this PC's address, port 8191.",
+  "builtInFlareSolverrNoPermission": "Running, but your account can't change server settings, so the server isn't using it yet.",
+  "builtInFlareSolverrFailed": "FlareSolverr didn't start: {error}",
+  "@builtInFlareSolverrFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "flareSolverrServerSwitchHint": "Uses the FlareSolverr running on your PC (Built-in FlareSolverr in the Windows app).",
+  "dropbox": "Dropbox",
+  "dropboxSetUp": "Set up Dropbox",
+  "dropboxSetUpHint": "One-time: add your free Dropbox app key so Tsumiru can back up to your Dropbox.",
+  "dropboxSetUpSteps": "1. Open the Dropbox App Console and choose Create app.\n2. Pick Scoped access, then App folder, and give it a unique name (e.g. Tsumiru Backup Thulfkar).\n3. In the Permissions tab tick files.metadata.read, files.content.write, files.content.read and account_info.read, then Submit.\n4. In the Settings tab copy the App key and paste it below. Use the same key in the PC and Android apps. Backups go to Dropbox/Apps/<your app name>.",
+  "dropboxOpenAppConsole": "Open Dropbox App Console",
+  "dropboxAppKey": "App key",
+  "dropboxSaving": "Saving…",
+  "dropboxConnect": "Connect Dropbox",
+  "dropboxConnectHint": "Opens your browser to approve Tsumiru, then you paste the code Dropbox shows.",
+  "dropboxOpeningBrowser": "Opening Dropbox in your browser…",
+  "dropboxBrowserFailed": "Couldn't open the browser for Dropbox.",
+  "dropboxPasteCodeHint": "Approve Tsumiru in the browser. Dropbox then shows an access code; copy it and paste it here.",
+  "dropboxReopenBrowser": "Open the Dropbox page again",
+  "dropboxCode": "Access code",
+  "dropboxConnectButton": "Connect",
+  "dropboxConnecting": "Connecting to Dropbox…",
+  "dropboxChangeAppKey": "Change app key",
+  "dropboxConnected": "Connected to Dropbox",
+  "dropboxConnectedAs": "Connected to Dropbox as {account}",
+  "@dropboxConnectedAs": {"placeholders": {"account": {"type": "String"}}},
+  "dropboxDisconnect": "Disconnect",
+  "dropboxDisconnecting": "Disconnecting…",
+  "dropboxBackUpNow": "Back up to Dropbox now",
+  "dropboxBackingUp": "Creating and uploading the backup…",
+  "dropboxBackedUp": "Backed up to Dropbox: {name}",
+  "@dropboxBackedUp": {"placeholders": {"name": {"type": "String"}}},
+  "dropboxAutomatic": "Automatic backup to Dropbox",
+  "dropboxAutomaticOn": "{interval}, while Tsumiru is open on this device",
+  "@dropboxAutomaticOn": {"placeholders": {"interval": {"type": "String"}}},
+  "dropboxIntervalOff": "Off",
+  "dropboxIntervalDaily": "Daily",
+  "dropboxIntervalWeekly": "Weekly",
+  "dropboxIntervalMonthly": "Monthly",
+  "dropboxIntervalDays": "Every {days} days",
+  "@dropboxIntervalDays": {"placeholders": {"days": {"type": "int"}}},
+  "dropboxKeep": "Backups to keep in Dropbox",
+  "dropboxKeepCount": "{count, plural, =1{Keep the newest backup} other{Keep the newest {count} backups}}",
+  "@dropboxKeepCount": {"placeholders": {"count": {"type": "int"}}},
+  "dropboxRestore": "Restore from Dropbox",
+  "dropboxLoading": "Loading from Dropbox…",
+  "dropboxNoBackups": "No backups in Dropbox yet.",
+  "dropboxNoBackupYet": "No backup made yet",
+  "dropboxLastBackup": "Last backup: {date}",
+  "@dropboxLastBackup": {"placeholders": {"date": {"type": "String"}}},
+  "dropboxLastFailed": "Last automatic backup failed: {error}",
+  "@dropboxLastFailed": {"placeholders": {"error": {"type": "String"}}},
+  "alternativeTitles": "Alternative titles",
+  "alternativeTitleCopy": "Copy this title",
+  "alternativeTitlesShowAll": "Show all {count}",
+  "@alternativeTitlesShowAll": {"placeholders": {"count": {"type": "int"}}},
+  "alternativeTitlesShowFewer": "Show fewer",
+  "scoreOutOfTen": "{score}/10",
+  "@scoreOutOfTen": {
+    "description": "A personal score out of 10, such as 7.5/10",
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "mangaUpdatesStatusAxed": "Axed",
+  "@mangaUpdatesStatusAxed": {
+    "description": "MangaUpdates status for a series cancelled or discontinued before its planned end"
+  },
+  "mangaUpdatesRatingVotes": "Rated {rating} by {votes, plural, =1{1 reader} other{{votes} readers}} on MangaUpdates",
+  "@mangaUpdatesRatingVotes": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "votes": {
+        "type": "int"
+      }
+    }
+  },
+  "mangaUpdatesOpen": "Open on MangaUpdates",
+  "mangaUpdatesStoryArt": "Story: {story} • Art: {art}",
+  "@mangaUpdatesStoryArt": {
+    "placeholders": {
+      "story": {
+        "type": "String"
+      },
+      "art": {
+        "type": "String"
+      }
+    }
+  },
+  "mangaUpdatesOriginalPublisher": "Original publisher: {publishers}",
+  "@mangaUpdatesOriginalPublisher": {
+    "placeholders": {
+      "publishers": {
+        "type": "String"
+      }
+    }
+  },
+  "mangaUpdatesRelatedSeries": "Related series",
+  "mangaUpdatesReleaseBasis": "Estimated from MangaUpdates release dates.",
+  "mangaUpdatesIntegration": "MangaUpdates info",
+  "mangaUpdatesIntegrationDesc": "Show MangaUpdates rating and status on series pages, and use its release dates for Upcoming. Series are matched by their MangaUpdates tracker, or else by title.",
   "seriesPage": "Series page",
   "suggestions": "Suggestions",
   "@suggestions": {
@@ -3100,7 +3225,7 @@
   "upcomingShowPastReleases": "Show past releases",
   "upcomingCalendarOptions": "Calendar options",
   "upcomingGuide": "What's this?",
-  "upcomingGuideBody": "Predicted next-release dates for your library, estimated from each series' recent update cadence. These are estimates, not guarantees, and completed series are left out.",
+  "upcomingGuideBody": "Predicted next-release dates for your library, estimated from MangaUpdates release dates when a series is found there, or else from its recent update cadence. These are estimates, not guarantees. Completed, axed and on-hiatus series are left out.",
   "upcomingEmpty": "No upcoming releases predicted yet. They'll appear here once your library has enough chapter history to estimate from.",
   "unifiedSearchHint": "Search your library, app, and sources",
   "unifiedSearchLibrarySection": "Library",
@@ -4765,5 +4890,23 @@
   "getAppsIosMeta": "Sideload (IPA)",
   "getAppsAction": "Get",
   "getAppsFlathubAction": "Flathub",
-  "getAppsInstallGuideAction": "Install guide"
+  "getAppsInstallGuideAction": "Install guide",
+  "statistics": "Statistics",
+  "statsOverview": "Overview",
+  "statsUnreadChapters": "Unread chapters",
+  "statsCompletedTitles": "Completed titles",
+  "statsTitles": "Titles",
+  "statsInGlobalUpdate": "In global update",
+  "statsStarted": "Started",
+  "statsLocal": "Local",
+  "statsChapters": "Chapters",
+  "statsTotalChapters": "Total",
+  "statsReadChapters": "Read",
+  "statsTrackers": "Trackers",
+  "statsTrackedTitles": "Tracked titles",
+  "statsMeanScore": "Mean score",
+  "statsTrackersUsed": "Trackers used",
+  "statsYourScores": "Your scores",
+  "statsScoredTitles": "Scored titles",
+  "statsNotApplicable": "N/A"
 }

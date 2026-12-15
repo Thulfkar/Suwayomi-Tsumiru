@@ -16,7 +16,6 @@ import '../../../../routes/router_config.dart';
 import '../../../../utils/extensions/custom_extensions.dart';
 import '../../../../utils/motion/reduce_motion.dart';
 import '../../../../widgets/custom_circular_progress_indicator.dart';
-import '../../../../widgets/desktop/desktop_window.dart';
 import '../../../../widgets/emoticons.dart';
 import '../../../../widgets/inline_retry_row.dart';
 import '../../domain/manga/manga_model.dart';
@@ -64,19 +63,8 @@ class UpcomingScreen extends HookConsumerWidget {
         ? ref.watch(pastProvider)
         : const AsyncData<Map<DateTime, List<CalendarSeries>>>({});
 
-    void close() {
-      if (context.canPop()) {
-        context.pop();
-      } else {
-        const UpdatesRoute().go(context);
-      }
-    }
-
-    void openSeries(CalendarSeries series) {
-      final router = GoRouter.of(context);
-      if (desktop) close();
-      router.push(MangaRoute(mangaId: series.id).location);
-    }
+    void openSeries(CalendarSeries series) =>
+        GoRouter.of(context).push(MangaRoute(mangaId: series.id).location);
 
     void move(int direction) {
       anchor.value = desktop && view == UpcomingView.month
@@ -122,11 +110,6 @@ class UpcomingScreen extends HookConsumerWidget {
           onSelected: ref
               .read(upcomingShowPastReleasesProvider.notifier)
               .update,
-        ),
-        IconButton(
-          tooltip: context.l10n.close,
-          onPressed: close,
-          icon: const Icon(FluentIcons.dismiss_24_regular),
         ),
       ],
     ];
@@ -324,9 +307,14 @@ class UpcomingScreen extends HookConsumerWidget {
         ),
       ],
     );
-    if (desktop) return DesktopWindow(onClose: close, child: body);
+    // A tab of its own: desktop shows the in-page title row, phones an app bar.
+    if (desktop) return Scaffold(body: body);
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.upcoming), actions: actions),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: Text(context.l10n.upcoming),
+        actions: actions,
+      ),
       body: body,
     );
   }

@@ -21,6 +21,7 @@ import '../../../utils/platform/platform_runtime.dart';
 import '../../about/data/hosted_web_update.dart';
 import '../../account/data/account_providers.dart';
 import '../../account/domain/account_access.dart';
+import '../../manga_book/data/mangaupdates/mangaupdates_repository.dart';
 import '../../manga_book/presentation/reader/controller/reader_load_ahead.dart';
 import '../../notifications/controller/notification_settings_providers.dart';
 import '../../offline/data/background/catchup_settings.dart';
@@ -1422,6 +1423,14 @@ List<SettingsSearchEntry> get serverNetworkSettingsSearchEntries => [
         (ref.watch(settingsProvider).value?.socksProxyEnabled ?? false),
   ),
   SettingsSearchEntry(
+    id: 'localFlareSolverr',
+    title: (l) => l.builtInFlareSolverr,
+    breadcrumb: (l) => '${l.server} › ${l.network} › ${l.cloudflareBypass}',
+    open: (c) =>
+        const ServerNetworkRoute(highlight: 'localFlareSolverr').push(c),
+    visible: (ref, _) => _serverReachable(ref) && _canManageSettings(ref),
+  ),
+  SettingsSearchEntry(
     id: 'flareSolverr',
     title: (l) => l.flareSolverr,
     breadcrumb: (l) => '${l.server} › ${l.network} › ${l.cloudflareBypass}',
@@ -2125,6 +2134,16 @@ List<SettingsSearchEntry> get trackingSettingsSearchEntries => [
       highlight: 'updateProgressManualMarkRead',
     ).push(c),
     visible: (_, _) => true,
+  ),
+  SettingsSearchEntry(
+    id: 'mangaUpdatesIntegration',
+    title: (l) => l.mangaUpdatesIntegration,
+    subtitle: (l) => l.mangaUpdatesIntegrationDesc,
+    breadcrumb: (l) => l.tracking,
+    open: (c) =>
+        const TrackingSettingsRoute(highlight: 'mangaUpdatesIntegration')
+            .push(c),
+    visible: (_, _) => MangaUpdatesRepository.isSupported,
   ),
 ];
 

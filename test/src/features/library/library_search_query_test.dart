@@ -14,7 +14,7 @@ LibraryFilterFields _manga({
   List<String> genres = const ['Action', 'Adventure', 'Slice of Life'],
   int unreadCount = 3,
   int downloadCount = 0,
-  int? rating,
+  double? rating,
   List<String> userTags = const [],
   String? status = 'ONGOING',
   String? sourceName = 'MangaDex',
@@ -60,6 +60,10 @@ void main() {
     expect(_matches('rating:>=4', _manga(rating: 3)), isFalse);
     expect(_matches('rating:<2', _manga(rating: 1)), isTrue);
     expect(_matches('rating:>3', _manga(rating: 3)), isFalse);
+    // Scores are out of 10 with half steps.
+    expect(_matches('rating:>=7.5', _manga(rating: 7.5)), isTrue);
+    expect(_matches('rating:>=7.5', _manga(rating: 7)), isFalse);
+    expect(_matches('rating:9.5', _manga(rating: 9.5)), isTrue);
 
     expect(_matches('unread:true', _manga(unreadCount: 3)), isTrue);
     expect(_matches('unread:false', _manga(unreadCount: 3)), isFalse);

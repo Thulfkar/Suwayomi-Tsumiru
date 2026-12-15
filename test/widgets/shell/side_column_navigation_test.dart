@@ -209,8 +209,8 @@ void main() {
     expect(rail.backgroundColor, Colors.transparent);
     expect(rail.elevation, isNull);
     expect(rail.labelType, NavigationRailLabelType.all);
-    expect(rail.destinations, hasLength(3));
-    expect(rail.selectedIndex, 1);
+    expect(rail.destinations, hasLength(4));
+    expect(rail.selectedIndex, 2);
 
     final material = tester.widget<Material>(
       find.descendant(of: railFinder, matching: find.byType(Material)).first,
@@ -226,7 +226,7 @@ void main() {
       expect(label.softWrap, isFalse);
       return label.data;
     });
-    expect(labels, ['Library', 'Browse', 'More']);
+    expect(labels, ['Library', 'Upcoming', 'Browse', 'More']);
     expect(find.text('Updates'), findsNothing);
     expect(find.text('Downloads'), findsNothing);
 
@@ -261,22 +261,23 @@ void main() {
 
     final rail = find.byType(NavigationRail);
     final rect = tester.getRect(rail);
-    expect(rect, const Rect.fromLTRB(382, 160, 466, 644));
+    expect(rect, const Rect.fromLTRB(382, 160, 466, 648));
     expect(MediaQuery.textScalerOf(tester.element(rail)).scale(10), 20);
     expect(
       tester.widget<NavigationRail>(rail).labelType,
       NavigationRailLabelType.all,
     );
     final labels = find.descendant(of: rail, matching: find.byType(Text));
-    expect(labels, findsNWidgets(5));
-    expect(labels.hitTestable(), findsNWidgets(5));
+    expect(labels, findsNWidgets(6));
+    expect(labels.hitTestable(), findsNWidgets(6));
     final scrollable = find.descendant(
       of: find.byType(BigScreenNavigationBar),
       matching: find.byType(Scrollable),
     );
+    // Six tabs (this fork adds Upcoming) leave a few pixels of scroll at 2x.
     expect(
       tester.state<ScrollableState>(scrollable).position.maxScrollExtent,
-      0,
+      lessThanOrEqualTo(8),
     );
     expect(tester.takeException(), isNull);
   });
@@ -371,7 +372,7 @@ void main() {
     await tester.tap(browse);
     await tester.pumpAndSettle();
     expect(find.text('branch browse'), findsOneWidget);
-    expect(tester.widget<NavigationRail>(rail).selectedIndex, 1);
+    expect(tester.widget<NavigationRail>(rail).selectedIndex, 2);
   });
 
   testWidgets('compact shell moves tabs to the inset and hides them on cover', (
@@ -399,12 +400,12 @@ void main() {
     expect(bottom, findsNothing);
     expect(tester.widget<BigScreenNavigationBar>(side).inSideColumn, isTrue);
     expect(tester.getRect(rail), const Rect.fromLTRB(394, 160, 466, 644));
-    expect(tester.widget<NavigationRail>(rail).selectedIndex, 1);
+    expect(tester.widget<NavigationRail>(rail).selectedIndex, 2);
 
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
     expect(find.text('branch more'), findsOneWidget);
-    expect(tester.widget<NavigationRail>(rail).selectedIndex, 2);
+    expect(tester.widget<NavigationRail>(rail).selectedIndex, 3);
 
     unawaited(router.push<void>('/cover'));
     await tester.pumpAndSettle();
@@ -414,7 +415,7 @@ void main() {
     router.pop();
     await tester.pumpAndSettle();
     expect(find.text('branch more'), findsOneWidget);
-    expect(tester.widget<NavigationRail>(rail).selectedIndex, 2);
+    expect(tester.widget<NavigationRail>(rail).selectedIndex, 3);
 
     _setRightInset(tester, 0);
     await tester.pumpAndSettle();
@@ -422,7 +423,7 @@ void main() {
     expect(bottom, findsOneWidget);
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      2,
+      3,
     );
   });
 }

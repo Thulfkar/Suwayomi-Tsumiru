@@ -31,8 +31,8 @@ import 'chapter_list_tile.dart';
 import 'chapter_selection_header.dart';
 import 'manga_chapter_organizer.dart';
 import 'manga_description.dart';
+import 'mangaupdates_series_rows.dart';
 import 'missing_chapters_tile.dart';
-import 'recommends_row.dart';
 import 'series_info_column.dart';
 
 /// Row-style changes alter heights, so restore by chapter index rather than pixel offset.
@@ -207,7 +207,10 @@ class BigScreenMangaDetails extends HookConsumerWidget {
                       refresh: () => onDescriptionRefresh(false),
                     ),
                     if (manga.title.isNotBlank)
-                      RecommendsRow(mangaId: mangaId, mangaTitle: manga.title),
+                      MangaUpdatesSeriesRows(
+                        mangaId: mangaId,
+                        mangaTitle: manga.title,
+                      ),
                   ],
                 ),
               ),

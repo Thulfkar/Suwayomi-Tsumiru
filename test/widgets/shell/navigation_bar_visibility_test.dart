@@ -74,12 +74,12 @@ void main() {
       await tester.pumpAndSettle();
 
       final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-      expect(bar.destinations, hasLength(3));
+      expect(bar.destinations, hasLength(4));
       expect(
         bar.labelBehavior,
         NavigationDestinationLabelBehavior.onlyShowSelected,
       );
-      expect(bar.selectedIndex, 2);
+      expect(bar.selectedIndex, 3);
 
       await tester.tap(find.text('Browse'));
       await tester.pump();
@@ -129,7 +129,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-      expect(rail.destinations, hasLength(4));
+      expect(rail.destinations, hasLength(5));
       expect(rail.labelType, NavigationRailLabelType.selected);
       expect(rail.selectedIndex, isNull);
     },
@@ -247,7 +247,7 @@ void main() {
       await tester.tap(find.text('Show History in navigation bar'));
       await tester.pumpAndSettle();
       var bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-      expect(bar.destinations, hasLength(5));
+      expect(bar.destinations, hasLength(6));
 
       await tester.tap(find.text('Show Downloads in navigation bar'));
       await tester.pumpAndSettle();
@@ -256,7 +256,7 @@ void main() {
       await tester.tap(find.text('Show History in navigation bar'));
       await tester.pumpAndSettle();
       bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-      expect(bar.destinations, hasLength(5));
+      expect(bar.destinations, hasLength(6));
       expect(find.text('Turn off another tab to add this one'), findsOneWidget);
 
       await tester.tap(

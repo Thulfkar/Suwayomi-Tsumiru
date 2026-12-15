@@ -11,7 +11,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../../constants/enum.dart';
 import '../../../../../utils/extensions/custom_extensions.dart';
 import '../../../../../utils/motion/reduce_motion.dart';
 import '../../../../../utils/theme/brand.dart';
@@ -22,6 +21,7 @@ import '../../../../tracking/data/tracker_repository.dart';
 import '../../category/controller/edit_category_controller.dart';
 import '../controller/category_library_options.dart';
 import '../controller/library_controller.dart';
+import '../controller/library_grouping.dart';
 import '../controller/library_manga_list.dart';
 import 'library_filter_segments.dart';
 
@@ -305,29 +305,40 @@ class LibraryRatingFilter extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         FilterSectionHeading(context.l10n.minimumRating),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (int star = 1; star <= 5; star++)
-              InkResponse(
-                radius: 18,
-                onTap: () => ref
-                    .read(libraryMangaFilterMinRatingProvider.notifier)
-                    .update(min == star ? 0 : star),
-                child: Padding(
-                  padding: const EdgeInsets.all(2),
-                  child: Icon(
-                    star <= min
-                        ? FluentIcons.star_24_filled
-                        : FluentIcons.star_24_regular,
-                    size: 22,
-                    color: star <= min
-                        ? brandStarColor(context.theme.brightness)
-                        : context.theme.unselectedWidgetColor,
+        // Scores are out of 10; the minimum moves in whole points. Shrinks to
+        // fit narrow desktop panels instead of overflowing.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (int star = 1; star <= 10; star++)
+                InkResponse(
+                  radius: 14,
+                  onTap: () => ref
+                      .read(libraryMangaFilterMinRatingProvider.notifier)
+                      .update(min == star ? 0 : star),
+                  child: Padding(
+                    padding: const EdgeInsets.all(1),
+                    child: Icon(
+                      star <= min
+                          ? FluentIcons.star_24_filled
+                          : FluentIcons.star_24_regular,
+                      size: 20,
+                      color: star <= min
+                          ? brandStarColor(context.theme.brightness)
+                          : context.theme.unselectedWidgetColor,
+                    ),
                   ),
                 ),
+              const SizedBox(width: 8),
+              Text(
+                min > 0 ? context.l10n.scoreOutOfTen('$min') : '',
+                style: context.textTheme.bodySmall,
               ),
-          ],
+            ],
+          ),
         ),
       ],
     );
@@ -854,10 +865,18 @@ class LibraryEntryFilter extends ConsumerWidget {
     final options = ref.watch(activeLibraryOptionsProvider);
     final selected = (kind == 'status' ? options.status : options.source)!;
     final all = ref.watch(libraryMangaListProvider).value ?? const [];
+    // Statuses are MangaUpdates' four (plus unknown), in a fixed order; a
+    // series not on MangaUpdates is filtered by its source status, folded in.
     final labels = kind == 'status'
         ? {
-            for (final status in MangaStatus.values)
-              status.title: status.toLocale(context),
+            for (final status in kLibraryStatuses)
+              status: switch (status) {
+                'ONGOING' => context.l10n.mangaStatusOngoing,
+                'COMPLETED' => context.l10n.mangaStatusCompleted,
+                'ON_HIATUS' => context.l10n.mangaStatusOnHiatus,
+                'CANCELLED' => context.l10n.mangaUpdatesStatusAxed,
+                _ => context.l10n.mangaStatusUnknown,
+              },
           }
         : {
             for (final manga in all)
@@ -866,8 +885,8 @@ class LibraryEntryFilter extends ConsumerWidget {
                   manga.source?.name ??
                   manga.sourceId,
           };
-    final entries = labels.entries.toList()
-      ..sort((a, b) => a.value.compareTo(b.value));
+    final entries = labels.entries.toList();
+    if (kind != 'status') entries.sort((a, b) => a.value.compareTo(b.value));
     return FluentExpansionTile(
       title: Text(
         kind == 'status' ? context.l10n.trackStatus : context.l10n.source,
