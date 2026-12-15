@@ -140,3 +140,93 @@ route), `app_en.arb` (`stats*` strings), tests in `test/src/features/statistics/
 - **iOS**: Upcoming tab and Statistics; MangaUpdates rows.
 - **Web**: MangaUpdates is off by design (no CORS); Statistics and Upcoming
   should work.
+
+## Every file the v1.6.5 fork changed
+
+All 73 files that differ between upstream v1.6.5 and the recovered fork
+(A = added, M = modified), and what happened to each in the port.
+"Ported" means the change is in this branch, merged with upstream's newer code.
+
+### App code
+| File | | What the fork changed | Port |
+| --- | --- | --- | --- |
+| `constants/app_distribution.dart` | M | `TSUMIRU_GOOGLE_PLAY` defaults to true (no self-update) | Ported |
+| `constants/db_keys.dart` | M | Keys for MangaUpdates toggle, built-in FlareSolverr, Dropbox interval/keep/last run/last error, 0-10 minimum score | Ported |
+| `constants/navigation_bar_data.dart` | M | Upcoming nav destination | Ported (uses `branchIndex` 6) |
+| `about/.../update_alert_checker.dart` | M | Fix for the update notice showing twice | Dropped, upstream fixed it |
+| `hotkeys/data/hotkey_binding.dart` | M | F11 fullscreen hotkey | Dropped, upstream #864 |
+| `hotkeys/presentation/global_shortcut_host.dart` | M | F11 fullscreen handler | Dropped, upstream #864 |
+| `library/domain/library_search_query.dart` | M | `rating:` with halves and `>= <= > <`; `status:` uses folded status | Ported |
+| `library/.../library_controller.dart` | M | Sort/filter by 0-10 score, legacy star minimum doubled, status filter | Ported |
+| `library/.../library_grouping.dart` | M | Group by folded status (ongoing, completed, hiatus, axed, unknown) | Ported |
+| `library/.../library_filter_content.dart` | M | Status filter chips and 0-10 minimum score | Ported |
+| `manga_book/data/mangaupdates/mangaupdates_repository.dart` | A | MangaUpdates API client with tracker/title matching and cache | Ported |
+| `manga_book/data/recommendations/providers/anilist_provider.dart` | M | Exact title/synonym match for AniList recommendations | Ported |
+| `manga_book/domain/manga/manga_model.dart` | M | `personalScore` (0-10) with legacy star fallback | Ported |
+| `manga_book/domain/mangaupdates/mangaupdates_model.dart` | A | MangaUpdates series, release and status models, Axed status | Ported |
+| `manga_book/domain/next_update/next_update_predictor.dart` | M | Prefer MangaUpdates release dates | Ported |
+| `manga_details/controller/manga_details_controller.dart` | M | Rating provider stores a 0-10 score and keeps the old key in step | Ported |
+| `manga_details/controller/next_update_controller.dart` | M | Feed MangaUpdates releases to the predictor | Ported |
+| `manga_details/widgets/big_screen_manga_details.dart` | M | Show MangaUpdates rows (with recommendations) | Ported |
+| `manga_details/widgets/small_screen_manga_details.dart` | M | Same for phones | Ported |
+| `manga_details/widgets/chapter_list_tile.dart` | M | MangaUpdates release date on chapters | Ported |
+| `manga_details/widgets/manga_description.dart` | M | Story/Art, publisher and alternative titles under the description | Ported |
+| `manga_details/widgets/manga_rating_bar.dart` | M | Ten-star half-step score with hover/drag preview, tap again to clear | Ported |
+| `manga_details/widgets/mangaupdates_alternative_titles.dart` | A | Collapsible alternative titles with copy | Ported |
+| `manga_details/widgets/mangaupdates_info_row.dart` | A | Rating, votes and status row | Ported |
+| `manga_details/widgets/mangaupdates_series_rows.dart` | A | Related series plus the recommendations row | Ported |
+| `manga_details/widgets/series_header.dart` | M | MangaUpdates status/rating in the header | Ported |
+| `upcoming/controller/upcoming_controller.dart` | M | MangaUpdates-based predictions, skip axed/hiatus | Ported |
+| `upcoming/upcoming_screen.dart` | M | Works as a tab (no close button/window) | Ported |
+| `updates/updates_screen.dart` | M | Removed the Upcoming button | Ported |
+| `migration/data/migration_repository.dart` | M | Carry the personal score when migrating | Ported |
+| `migration/domain/smart_search_engine.dart` | M | Skip sources that fail to search | Ported (with upstream deep search) |
+| `settings/data/dropbox/dropbox_backup.dart` | A | Manual and automatic Dropbox backups, pruning | Ported |
+| `settings/data/dropbox/dropbox_client.dart` | A | Dropbox PKCE auth, upload, list, download, delete | Ported |
+| `settings/data/local_flaresolverr.dart` | A | Start and keep the bundled FlareSolverr running (Windows) | Ported |
+| `settings/presentation/backup/backup_screen.dart` | M | Dropbox section | Ported |
+| `settings/.../dropbox/dropbox_backup_section.dart` | A | Dropbox settings UI | Ported (new missing-sources dialog API) |
+| `settings/.../cloud_flare/cloud_flare_section.dart` | M | Built-in FlareSolverr switch | Ported |
+| `settings/search/settings_search_registry.dart` | M | Search entries for the new settings | Ported |
+| `tracking/.../tracking_settings_screen.dart` | M | MangaUpdates info toggle | Ported |
+| `l10n/app_en.arb` | M | Strings for all of the above | Ported (fullscreen string dropped) |
+| `routes/router_config.dart` | M | Upcoming shell branch | Ported (moved to last branch) |
+| `routes/sub_routes/common_routes.dart` | M | Removed the old Upcoming route | Ported |
+| `routes/sub_routes/upcoming_routes.dart` | A | Upcoming branch route | Ported |
+| `utils/desktop/desktop_window.dart` | M | Fullscreen support | Dropped, upstream #864 |
+| `utils/desktop/window_geometry_listener.dart` | M | Don't save size while fullscreen | Dropped, upstream #864 |
+| `widgets/desktop/desktop_title_bar.dart` | M | Hide title bar in fullscreen | Dropped, upstream #864 |
+| `widgets/desktop/desktop_window_scaffold.dart` | M | Fullscreen layout | Dropped, upstream #864 |
+| `widgets/manga_cover/list/manga_cover_descriptive_list_tile.dart` | M | Optional source status, wrapping author line | Ported |
+| `widgets/shell/desktop_sidebar.dart` | M | Index shift for the extra tab | Ported (now maps by `branchIndex`) |
+| `widgets/shell/detail_navigation_shell_screen.dart` | M | Open Upcoming from the detail shell | Ported |
+| `widgets/shell/navigation_shell_screen.dart` | M | Start Dropbox auto-backup and local FlareSolverr | Ported |
+
+Paths are under `lib/src/` and `lib/src/features/`; `manga_details` is
+`manga_book/presentation/manga_details`.
+
+### Tests
+| File | | Port |
+| --- | --- | --- |
+| `test/hotkeys/global_shortcut_host_test.dart` | M (F11 test) | Dropped with the fork's fullscreen |
+| `test/src/widgets/shell/desktop_window_scaffold_test.dart` | M (fullscreen) | Dropped with the fork's fullscreen |
+| `test/library/library_grouping_test.dart` | M | Ported |
+| `test/src/features/about/play_distribution_test.dart` | M (Play default) | Ported |
+| `test/src/features/library/library_rating_sort_filter_test.dart` | M | Ported |
+| `test/src/features/library/library_search_query_test.dart` | M | Ported |
+| `test/src/features/library/library_status_filter_test.dart` | A | Ported |
+| `test/src/features/manga_book/data/anilist_provider_test.dart` | M | Ported |
+| `test/src/features/manga_book/data/mangaupdates_repository_test.dart` | A | Ported |
+| `test/src/features/manga_book/domain/mangaupdates_model_test.dart` | A | Ported |
+| `test/src/features/manga_book/manga_details/manga_rating_bar_test.dart` | A | Ported |
+| `test/src/features/manga_book/manga_details/manga_rating_test.dart` | M | Ported |
+| `test/.../manga_details/desktop_chapter_list_test.dart` | M (MangaUpdates override) | Ported |
+| `test/.../manga_details/manga_description_test.dart` | M (MangaUpdates override) | Ported |
+| `test/.../manga_details/phone_chapter_swipe_test.dart` | M (MangaUpdates override) | Ported |
+| `test/src/features/migration/smart_matcher_test.dart` | A | Ported |
+| `test/src/features/settings/dropbox_client_test.dart` | A | Ported |
+| `test/src/features/settings/local_flaresolverr_test.dart` | A | Ported |
+| `test/src/features/settings/presentation/server/gated_settings_test.dart` | M (scrollable section) | Ported |
+| `test/src/features/settings/search/settings_registry_drift_test.dart` | M | Ported |
+| `test/src/widgets/shell/desktop_sidebar_collapsed_icon_test.dart` | M (six tabs) | Ported |
+| `test/widgets/shell/detail_back_navigation_test.dart` | M (MangaUpdates override) | Ported |
