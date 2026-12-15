@@ -23,10 +23,17 @@ typedef ChapterRelease = ({int uploadMs, int fetchMs});
 
 /// [nextUpdate] is null when there is no usable date history.
 class NextUpdatePrediction {
-  const NextUpdatePrediction({required this.intervalDays, this.nextUpdate});
+  const NextUpdatePrediction({
+    required this.intervalDays,
+    this.nextUpdate,
+    this.fromMangaUpdates = false,
+  });
 
   final int intervalDays;
   final DateTime? nextUpdate;
+
+  /// True when estimated from MangaUpdates release dates rather than the source's chapters.
+  final bool fromMangaUpdates;
 
   /// Whole calendar days from [now] until the next expected chapter, floored at 0.
   /// Null when there's no prediction.

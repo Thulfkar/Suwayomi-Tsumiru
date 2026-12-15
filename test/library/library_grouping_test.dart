@@ -4,6 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tsumiru/src/features/library/domain/library_group.dart';
 import 'package:tsumiru/src/features/library/presentation/library/controller/library_grouping.dart';
+import 'package:tsumiru/src/features/manga_book/domain/mangaupdates/mangaupdates_model.dart';
 
 // ───────────────────────── fakes ─────────────────────────
 
@@ -47,6 +48,41 @@ CategoryProxy _catProxy(_Category c) => (id: c.id, name: c.name);
 // ──────────────────────── tests ──────────────────────────
 
 void main() {
+  test('status groups are ongoing, completed, hiatus, axed and unknown', () {
+    MangaProxy withStatus(int id, String status) {
+      final base = _proxy(_Manga(id: id));
+      return (
+        id: base.id,
+        sourceId: base.sourceId,
+        sourceName: base.sourceName,
+        sourceLang: base.sourceLang,
+        status: status,
+        categoryIds: base.categoryIds,
+        trackStatuses: base.trackStatuses,
+        tags: base.tags,
+      );
+    }
+
+    final tabs = groupLibrary(
+      [
+        withStatus(1, 'ONGOING'),
+        withStatus(2, 'COMPLETED'),
+        withStatus(3, 'PUBLISHING_FINISHED'),
+        withStatus(4, 'ON_HIATUS'),
+        withStatus(5, 'CANCELLED'),
+        withStatus(6, 'LICENSED'),
+        withStatus(7, mangaUpdatesStatusName(MangaUpdatesStatus.axed)),
+      ],
+      LibraryGroup.byStatus,
+      [],
+    );
+
+    expect(
+      [for (final tab in tabs) '${tab.name}: ${tab.mangaIds.join(',')}'],
+      ['Ongoing: 1', 'Completed: 2,3', 'Hiatus: 4', 'Axed: 5,7', 'Unknown: 6'],
+    );
+  });
+
   test('groups tracker statuses by their shared meaning', () {
     final mangas = [
       _proxy(_Manga(id: 1), trackStatuses: [(trackerId: 1, status: 6)]),

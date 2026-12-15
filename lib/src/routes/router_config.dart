@@ -90,6 +90,7 @@ part 'sub_routes/history_routes.dart';
 part 'sub_routes/library_routes.dart';
 part 'sub_routes/migration_routes.dart';
 part 'sub_routes/more_routes.dart';
+part 'sub_routes/upcoming_routes.dart';
 part 'sub_routes/updates_routes.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
@@ -429,6 +430,11 @@ GoRouter routerConfig(Ref ref) {
               ],
             ),
           ],
+        ),
+        // Appended last so existing branch indices (and saved start screens)
+        // stay put; the navigation bars list Upcoming third via branchIndex.
+        TypedStatefulShellBranch<UpcomingBranch>(
+          routes: [TypedGoRoute<UpcomingRoute>(path: Routes.upcoming)],
         ),
       ],
     ),

@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../constants/enum.dart';
+import '../../constants/navigation_bar_data.dart';
 import '../../features/settings/presentation/appearance/widgets/navigation_bar/navigation_bar_settings.dart';
 import '../../routes/router_config.dart';
 import '../../utils/extensions/custom_extensions.dart';
@@ -85,6 +86,8 @@ class DetailNavigationShellScreen extends ConsumerWidget {
           const DownloadsRoute().go(context);
         case 5:
           const MoreRoute().go(context);
+        case kUpcomingBranchIndex:
+          const UpcomingRoute().go(context);
       }
     }
 

@@ -422,27 +422,32 @@ class MangaChapterSortDirectionPreference
   }
 }
 
-/// Personal rating in manga meta: 0 means unrated, 1..5 are stars.
+/// Personal score in manga meta: 0 means unrated, else 0.5..10 in half steps.
+/// The legacy 0..5 star key is kept in step for older clients.
 @riverpod
 class MangaRating extends _$MangaRating {
   @override
-  int build({required int mangaId}) {
+  double build({required int mangaId}) {
     final manga = ref.watch(mangaWithIdProvider(mangaId: mangaId));
-    return (manga.value?.metaData.rating ?? 0).clamp(0, 5);
+    return manga.value?.metaData.personalScore ?? 0;
   }
 
-  Future<void> update(int rating) async {
-    final next = rating.clamp(0, 5);
-    await AsyncValue.guard(
-      () => ref
-          .read(mangaBookRepositoryProvider)
-          .patchMangaMeta(
-            mangaId: mangaId,
-            key: MangaMetaKeys.rating.key,
-            // MangaMetaTypeInput.value is String!; numeric values fail the mutation.
-            value: '$next',
-          ),
-    );
+  Future<void> update(double score) async {
+    final next = normalizePersonalScore(score);
+    await AsyncValue.guard(() async {
+      final repo = ref.read(mangaBookRepositoryProvider);
+      // MangaMetaTypeInput.value is String!; numeric values fail the mutation.
+      await repo.patchMangaMeta(
+        mangaId: mangaId,
+        key: MangaMetaKeys.score.key,
+        value: formatPersonalScore(next),
+      );
+      await repo.patchMangaMeta(
+        mangaId: mangaId,
+        key: MangaMetaKeys.rating.key,
+        value: '${legacyStarsForScore(next)}',
+      );
+    });
     if (!ref.mounted) return;
     ref.invalidate(mangaWithIdProvider(mangaId: mangaId));
     ref.invalidate(libraryMangaListProvider);

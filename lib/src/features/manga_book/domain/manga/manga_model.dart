@@ -64,7 +64,7 @@ extension MangaExtensions on MangaDto {
       genres: genre.toList(),
       unreadCount: user.unreadCount,
       downloadCount: user.downloadCount,
-      rating: m.rating,
+      rating: m.personalScore,
       userTags: m.userTags ?? const [],
       status: status.name,
       sourceName: source?.displayName ?? source?.name,
@@ -104,8 +104,14 @@ abstract class MangaMeta with _$MangaMeta {
     int? pageGap,
     @JsonKey(name: "flutter_scanlator") String? scanlator,
     @JsonKey(name: "flutter_chapterListMode") ChapterListMode? chapterListMode,
+
+    /// Legacy 0..5 star rating; still written alongside [score] for older clients.
     @JsonKey(name: "flutter_rating", fromJson: MangaMeta.fromJsonToInt)
     int? rating,
+
+    /// Personal score out of 10 in half steps; read through [MangaMetaScore.personalScore].
+    @JsonKey(name: "flutter_score", fromJson: MangaMeta.fromJsonToDoubleOrNull)
+    double? score,
     @JsonKey(name: "flutter_tags", fromJson: MangaMeta.fromJsonToStringList)
     List<String>? userTags,
     @JsonKey(
@@ -134,6 +140,9 @@ abstract class MangaMeta with _$MangaMeta {
   static int? fromJsonToPageGap(dynamic val) =>
       val is String ? decodeWebUiIntOrNull(val) : null;
 
+  static double? fromJsonToDoubleOrNull(dynamic val) =>
+      val is String ? double.tryParse(val) : null;
+
   /// User tags are JSON arrays in string-valued meta; invalid values decode to null.
   static List<String>? fromJsonToStringList(dynamic val) {
     if (val is! String || val.isEmpty) return null;
@@ -147,6 +156,33 @@ abstract class MangaMeta with _$MangaMeta {
 
   factory MangaMeta.fromJson(Map<String, dynamic> json) =>
       _$MangaMetaFromJson(json);
+}
+
+/// Rounds to the nearest half point within 0..10.
+double normalizePersonalScore(num value) {
+  if (!value.isFinite) return 0;
+  return (value.clamp(0, 10) * 2).round() / 2;
+}
+
+/// "8" for whole scores, "7.5" otherwise.
+String formatPersonalScore(double score) => score == score.roundToDouble()
+    ? score.toInt().toString()
+    : score.toStringAsFixed(1);
+
+/// The 0..5 star rating older clients read for [score]; any score is at least one star.
+int legacyStarsForScore(double score) =>
+    score <= 0 ? 0 : (score / 2).round().clamp(1, 5);
+
+extension MangaMetaScore on MangaMeta {
+  /// Personal score out of 10 (0 = unrated). Series rated before scores existed
+  /// count their stars double, so 4 stars reads as 8/10.
+  double get personalScore {
+    final stored = score;
+    if (stored != null && stored.isFinite) {
+      return normalizePersonalScore(stored);
+    }
+    return ((rating ?? 0).clamp(0, 5) * 2).toDouble();
+  }
 }
 
 extension MangaMetaPreferences on MangaMeta {
@@ -240,6 +276,7 @@ enum MangaMetaKeys {
   scanlator("flutter_scanlator"),
   chapterListMode("flutter_chapterListMode"),
   rating("flutter_rating"),
+  score("flutter_score"),
   tags("flutter_tags"),
   preferredScanlators("flutter_preferredScanlators"),
   // Keep this Tsumiru-only flag separate from the WebUI sort keys.

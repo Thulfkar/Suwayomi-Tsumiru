@@ -4,6 +4,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -30,6 +32,8 @@ import '../../features/manga_book/presentation/updates/controller/updates_new_ch
 import '../../features/offline/data/account_storage_recovery_state.dart';
 import '../../features/offline/data/server_reachability.dart';
 import '../../features/offline/presentation/account_storage_recovery_banner.dart';
+import '../../features/settings/data/dropbox/dropbox_backup.dart';
+import '../../features/settings/data/local_flaresolverr.dart';
 import '../../features/settings/presentation/appearance/widgets/eink_mode/eink_mode_settings.dart';
 import '../../features/settings/presentation/appearance/widgets/navigation_bar/navigation_bar_settings.dart';
 import '../../features/settings/presentation/general/widgets/start_screen_tile.dart';
@@ -183,7 +187,11 @@ class NavigationShellScreen extends HookConsumerWidget {
           maybeShowBasicAuthDeprecation(context: context, ref: ref);
         }
       });
-      return null;
+      final container = ProviderScope.containerOf(context, listen: false);
+      // Windows app: start the bundled FlareSolverr when it's switched on.
+      unawaited(ensureLocalFlareSolverr(container));
+      // Automatic Dropbox backups while the app is open.
+      return startDropboxAutoBackup(container);
     }, const []);
 
     final backgroundedAt = useRef<DateTime?>(null);

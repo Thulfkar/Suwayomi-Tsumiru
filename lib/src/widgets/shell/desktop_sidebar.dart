@@ -111,12 +111,18 @@ class DesktopSidebar extends ConsumerWidget {
     bool isSettingsPath(String p) =>
         p.startsWith('${const MoreRoute().location}/') &&
         p != const HistoryRoute().location;
+    // Rows map to shell branches by branchIndex (Upcoming is branch 6 but
+    // listed third), so list position and branch index can differ.
+    final matchedRow = navList.indexWhere(
+      (d) => d.branchIndex == selectedIndex,
+    );
     final settingsSelected =
-        (selectedIndex >= navList.length || isSettingsPath(path)) &&
-        !onPhoneHistory;
-    final destSelected = selectedIndex < navList.length
-        ? selectedIndex
-        : (onPhoneHistory ? 2 : -1);
+        (matchedRow == -1 || isSettingsPath(path)) && !onPhoneHistory;
+    final destSelected = matchedRow != -1
+        ? matchedRow
+        : (onPhoneHistory
+              ? navList.indexWhere((d) => d.motion == NavMotion.history)
+              : -1);
     final incognito = ref.watch(incognitoModeProvider);
     void toggleIncognito() => ref.read(incognitoModeProvider.notifier).toggle();
 
@@ -212,7 +218,7 @@ class DesktopSidebar extends ConsumerWidget {
             newChapters,
           ),
         ),
-        onTap: () => onDestinationSelected(index),
+        onTap: () => onDestinationSelected(data.branchIndex),
         gapBelow: index == navList.length - 1 ? 0 : rowGap,
       );
     }

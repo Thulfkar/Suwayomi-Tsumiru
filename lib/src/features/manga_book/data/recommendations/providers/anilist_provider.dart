@@ -6,9 +6,44 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
+import '../../../../library/domain/duplicate_matcher.dart';
 import '../recommendation_provider.dart';
 
 const _endpoint = 'https://graphql.anilist.co/';
+
+Iterable<String> _mediaTitles(Map media) sync* {
+  final t = (media['title'] as Map?) ?? const {};
+  for (final key in const ['romaji', 'english', 'native']) {
+    if (t[key] case final String title) yield title;
+  }
+  for (final synonym in (media['synonyms'] as List?) ?? const []) {
+    if (synonym is String) yield synonym;
+  }
+}
+
+/// The search result that is [search], so one series' recommendations are
+/// never mixed with a sequel's or spin-off's: the first result whose title or
+/// synonym equals it, else the only one containing it. Empty when neither
+/// exists, meaning the series isn't on AniList.
+@visibleForTesting
+List<dynamic> pickAnilistSearchMatch(List<dynamic> media, String search) {
+  final wanted = normalizeTitle(search);
+  if (wanted.isEmpty) return const [];
+  for (final m in media) {
+    if (m is Map && _mediaTitles(m).any((t) => normalizeTitle(t) == wanted)) {
+      return [m];
+    }
+  }
+  final containing = [
+    for (final m in media)
+      if (m is Map &&
+          _mediaTitles(m).any((t) => normalizeTitle(t).contains(wanted)))
+        m,
+  ];
+  return containing.length == 1 ? containing : const [];
+}
 
 const _recFields = r'''
 recommendations {
@@ -96,7 +131,7 @@ query Recommendations(\$search: String!) {
         as List?) ??
         const [];
     if (searchFilter != null) {
-      media = media.where((m) => _matches(m as Map, searchFilter)).toList();
+      media = pickAnilistSearchMatch(media, searchFilter);
     }
     final out = <Recommendation>[];
     for (final m in media) {
@@ -116,18 +151,6 @@ query Recommendations(\$search: String!) {
       }
     }
     return out;
-  }
-
-  bool _matches(Map media, String search) {
-    final s = search.toLowerCase();
-    final t = (media['title'] as Map?) ?? const {};
-    for (final key in const ['romaji', 'english', 'native']) {
-      if ((t[key] as String?)?.toLowerCase().contains(s) ?? false) return true;
-    }
-    for (final syn in (media['synonyms'] as List?) ?? const []) {
-      if ((syn as String?)?.toLowerCase().contains(s) ?? false) return true;
-    }
-    return false;
   }
 
   String _title(Map rec) {

@@ -11,15 +11,18 @@ import 'package:tsumiru/src/features/manga_book/domain/manga/graphql/__generated
 import 'package:tsumiru/src/features/manga_book/domain/manga/manga_model.dart';
 import 'package:tsumiru/src/graphql/__generated__/schema.graphql.dart';
 
-MangaDto _manga(int id, {int? rating}) => Fragment$MangaDto(
+MangaDto _manga(int id, {int? rating, String? score}) => Fragment$MangaDto(
   id: id,
   title: 'M$id',
   chapters: Fragment$MangaDto$chapters(totalCount: 0),
   genre: const [],
   initialized: true,
-  meta: rating == null
-      ? const []
-      : [Fragment$MangaDto$meta(key: 'flutter_rating', value: '$rating')],
+  meta: [
+    if (rating != null)
+      Fragment$MangaDto$meta(key: 'flutter_rating', value: '$rating'),
+    if (score != null)
+      Fragment$MangaDto$meta(key: 'flutter_score', value: score),
+  ],
   sourceId: '1',
   status: Enum$MangaStatus.ONGOING,
   categories: Fragment$MangaDto$categories(nodes: const []),
@@ -83,7 +86,22 @@ void main() {
   });
 
   test('minimum-rating filter excludes lower-rated and unrated', () {
-    expect(_run(items, minRating: 3).map((m) => m.id), [1]);
-    expect(_run(items, minRating: 2).map((m) => m.id), unorderedEquals([1, 2]));
+    // Minimums are out of 10; legacy 5 and 2 stars read as 10 and 4.
+    expect(_run(items, minRating: 6).map((m) => m.id), [1]);
+    expect(_run(items, minRating: 4).map((m) => m.id), unorderedEquals([1, 2]));
+  });
+
+  test('scores out of 10 sort and filter alongside legacy stars', () {
+    final mixed = [
+      _manga(1, rating: 4), // 8/10 from stars
+      _manga(2, rating: 4, score: '7.5'), // the score wins over stars
+      _manga(3, score: '9'),
+    ];
+    expect(_run(mixed, sort: MangaSort.rating, asc: false).map((m) => m.id), [
+      3,
+      1,
+      2,
+    ]);
+    expect(_run(mixed, minRating: 8).map((m) => m.id), unorderedEquals([1, 3]));
   });
 }

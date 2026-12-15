@@ -35,8 +35,16 @@ class MangaCoverDescriptiveListTile extends StatefulWidget {
     this.outlineOnCovers = false,
     this.scale = 1.0,
     this.titleMaxLines = 2,
+    this.authorMaxLines = 1,
+    this.showStatus = true,
     this.linkLocation,
   });
+
+  /// Lines the author credit may wrap to before it ellipsizes.
+  final int authorMaxLines;
+
+  /// False hides the source's publication status, keeping the source name.
+  final bool showStatus;
   final String? linkLocation;
   final MangaDto manga;
   final bool showBadges;
@@ -180,6 +188,7 @@ class _MangaCoverDescriptiveListTileState
                               : null,
                           child: Text(
                             widget.manga.author ?? context.l10n.unknownAuthor,
+                            maxLines: widget.authorMaxLines,
                             overflow: TextOverflow.ellipsis,
                             style: context.textTheme.bodyMedium,
                           ),
@@ -188,7 +197,7 @@ class _MangaCoverDescriptiveListTileState
                         Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            ...[
+                            if (widget.showStatus) ...[
                               Icon(
                                 MangaStatus.fromJson(widget.manga.status.name).icon,
                                 size: 16,
@@ -200,7 +209,7 @@ class _MangaCoverDescriptiveListTileState
                               ),
                             ],
                             if (widget.manga.source?.displayName != null) ...[
-                              Text(" • "),
+                              if (widget.showStatus) Text(" • "),
                               WebRouteLink(
                                 location: (widget.manga.source?.id).isNotBlank
                                     ? SourceTypeRoute(

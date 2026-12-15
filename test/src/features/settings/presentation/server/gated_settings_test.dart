@@ -61,13 +61,16 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
-              body: CloudFlareSection(
-                cloudFlareDto: Fragment$CloudFlareBypassDto(
-                  flareSolverrEnabled: true,
-                  flareSolverrSessionName: 'default',
-                  flareSolverrSessionTtl: 15,
-                  flareSolverrTimeout: 60,
-                  flareSolverrUrl: 'http://localhost:8191',
+              // Scrolls like the server network screen it lives in.
+              body: SingleChildScrollView(
+                child: CloudFlareSection(
+                  cloudFlareDto: Fragment$CloudFlareBypassDto(
+                    flareSolverrEnabled: true,
+                    flareSolverrSessionName: 'default',
+                    flareSolverrSessionTtl: 15,
+                    flareSolverrTimeout: 60,
+                    flareSolverrUrl: 'http://localhost:8191',
+                  ),
                 ),
               ),
             ),

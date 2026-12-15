@@ -9,7 +9,8 @@
 /// Terms are AND-ed, separated by spaces or commas; leading `-` negates.
 /// `tag:` matches genres or custom tags exactly; `genre:`, `author:`, `artist:`,
 /// `title:`, and `source:` use substrings. `unread:`/`downloaded:` take bools,
-/// `rating:` takes an int with optional >=/<=/>/</=, and `status:` takes a status.
+/// `rating:` takes a score out of 10 (halves allowed, e.g. 7.5) with optional
+/// >=/<=/>/</=, and `status:` takes a status.
 /// `tracked:` takes a bool or service name. Unknown keys remain plain text (Re:Zero).
 /// `{a|b}` matches any alternative; `-{a|b}` negates the whole group.
 library;
@@ -39,7 +40,9 @@ class LibraryFilterFields {
   final List<String> genres;
   final int unreadCount;
   final int downloadCount;
-  final int? rating;
+
+  /// Personal score out of 10 (0 = unrated).
+  final double? rating;
   final List<String> userTags;
 
   /// Publication status as an enum name, e.g. COMPLETED.
@@ -51,6 +54,23 @@ class LibraryFilterFields {
 
   /// Lowercased names of bound tracker services.
   final Set<String> trackers;
+
+  /// The same fields with [status] replaced, e.g. by MangaUpdates' status.
+  LibraryFilterFields withStatus(String? status) => LibraryFilterFields(
+    title: title,
+    author: author,
+    artist: artist,
+    genres: genres,
+    unreadCount: unreadCount,
+    downloadCount: downloadCount,
+    rating: rating,
+    userTags: userTags,
+    status: status,
+    sourceName: sourceName,
+    sourceId: sourceId,
+    description: description,
+    trackers: trackers,
+  );
 }
 
 enum _Field {
@@ -288,8 +308,14 @@ class SearchTerm {
         final s = f.status;
         if (s == null) return null;
         final ns = s.toLowerCase();
-        final lv = v.toLowerCase();
-        return ns == lv || ns.replaceAll('_', ' ').contains(lv) || ns.contains(lv);
+        // MangaUpdates' word for a cancelled series.
+        final lv = switch (v.toLowerCase()) {
+          'axed' => 'cancelled',
+          final other => other,
+        };
+        return ns == lv ||
+            ns.replaceAll('_', ' ').contains(lv) ||
+            ns.contains(lv);
       case _Field.source:
         return f.sourceName?.toLowerCase().contains(v.toLowerCase());
       case _Field.tracked:
@@ -306,13 +332,14 @@ class SearchTerm {
         _ => null,
       };
 
-  static final _ratingSpec = RegExp(r'^(>=|<=|>|<|=)?\s*(\d+)$');
+  static final _ratingSpec = RegExp(r'^(>=|<=|>|<|=)?\s*(\d+(?:\.\d+)?)$');
 
-  static bool? _matchRating(int actual, String spec) {
+  static bool? _matchRating(double actual, String spec) {
     final m = _ratingSpec.firstMatch(spec.trim());
     if (m == null) return null; // unparseable → no constraint
-    final n = int.tryParse(m.group(2)!);
-    if (n == null) return null; // overflow (very long digit run) → no constraint
+    final n = double.tryParse(m.group(2)!);
+    // A very long digit run → no constraint.
+    if (n == null || !n.isFinite) return null;
     return switch (m.group(1) ?? '=') {
       '>=' => actual >= n,
       '<=' => actual <= n,

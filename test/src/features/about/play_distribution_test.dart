@@ -18,7 +18,8 @@ import 'package:tsumiru/src/features/offline/data/background/background_token_re
 import 'package:tsumiru/src/global_providers/global_providers.dart';
 import 'package:tsumiru/src/l10n/generated/app_localizations.dart';
 
-const play = bool.fromEnvironment('TSUMIRU_GOOGLE_PLAY');
+// Same default as the app: this fork builds without self-updates.
+const play = bool.fromEnvironment('TSUMIRU_GOOGLE_PLAY', defaultValue: true);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

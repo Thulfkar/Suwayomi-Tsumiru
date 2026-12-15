@@ -194,7 +194,24 @@ class SmartSearchEngine {
   }
 }
 
-/// Searches sources sequentially in priority order with rate limiting; first eligible match wins.
+/// Every target source failed to search, so there was nowhere to look.
+class SourceSearchFailed implements Exception {
+  const SourceSearchFailed(this.sources);
+
+  /// Display names (or ids) of the sources that failed.
+  final List<String> sources;
+
+  @override
+  String toString() =>
+      "Couldn't search ${sources.join(', ')}: the source didn't answer. "
+      'Check it opens in Browse, or that FlareSolverr is running if the '
+      'server uses it.';
+}
+
+/// Searches sources sequentially in priority order with rate limiting; first
+/// eligible match wins. A source that fails to search (down, blocked by
+/// Cloudflare, broken extension) is skipped so the rest still get searched;
+/// the entry fails only when every source failed.
 BulkMatcher buildSmartMatcher({
   required SourceSearch search,
   required List<String> targetSourceIds,
@@ -204,6 +221,8 @@ BulkMatcher buildSmartMatcher({
   bool deepSearch = false,
 }) {
   return (entry, token) async {
+    final failed = <String>[];
+    var searchedAny = false;
     for (final sourceId in targetSourceIds) {
       // The saved preference may still hold the entry's own source; never search it.
       if (entry.fromSourceId != null && sourceId == entry.fromSourceId) {
@@ -211,14 +230,23 @@ BulkMatcher buildSmartMatcher({
       }
       token.throwIfCancelled();
       final searchWith = deepSearch ? engine.deepSearch : engine.regularSearch;
-      final result = await searchWith(
-        title: entry.fromTitle,
-        excludeId: entry.fromMangaId,
-        search: (query) async {
-          await rateLimiter.acquire(token);
-          return search(sourceId, query);
-        },
-      );
+      final SmartSearchResult result;
+      try {
+        result = await searchWith(
+          title: entry.fromTitle,
+          excludeId: entry.fromMangaId,
+          search: (query) async {
+            await rateLimiter.acquire(token);
+            return search(sourceId, query);
+          },
+        );
+      } on CancelledException {
+        rethrow;
+      } catch (_) {
+        failed.add(sourceNames[sourceId] ?? sourceId);
+        continue;
+      }
+      searchedAny = true;
       if (result.hasMatch) {
         return MatchOutcome(
           toMangaId: result.mangaId,
@@ -230,6 +258,7 @@ BulkMatcher buildSmartMatcher({
         );
       }
     }
+    if (!searchedAny && failed.isNotEmpty) throw SourceSearchFailed(failed);
     return const MatchOutcome();
   };
 }

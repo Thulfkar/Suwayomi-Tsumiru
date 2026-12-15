@@ -65,11 +65,15 @@ class SeriesHeader extends ConsumerWidget {
     required this.manga,
     required this.onLibraryPressed,
     this.belowStatus,
+    this.showStatus = true,
   });
 
   final MangaDto manga;
   final VoidCallback onLibraryPressed;
   final Widget? belowStatus;
+
+  /// False hides the source's publication status, keeping the source name.
+  final bool showStatus;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -187,7 +191,7 @@ class SeriesHeader extends ConsumerWidget {
                                 : null,
                             child: Text(
                               manga.author ?? context.l10n.unknownAuthor,
-                              maxLines: 1,
+                              maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: context.textTheme.bodyMedium,
                             ),
@@ -195,24 +199,26 @@ class SeriesHeader extends ConsumerWidget {
                           const SizedBox(height: 6),
                           Row(
                             children: [
-                              Icon(
-                                MangaStatus.fromJson(manga.status.name).icon,
-                                size: 16,
-                                color: context.colorScheme.onSurfaceVariant,
-                              ),
-                              const SizedBox(width: 4),
+                              if (showStatus) ...[
+                                Icon(
+                                  MangaStatus.fromJson(manga.status.name).icon,
+                                  size: 16,
+                                  color: context.colorScheme.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 4),
+                              ],
                               Expanded(
                                 child: Wrap(
                                   crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    Text(
-                                      MangaStatus.fromJson(
-                                        manga.status.name,
-                                      ).toLocale(context),
-                                      style: context.textTheme.bodySmall,
-                                    ),
+                                    if (showStatus)
+                                      Text(
+                                        MangaStatus.fromJson(manga.status.name)
+                                            .toLocale(context),
+                                        style: context.textTheme.bodySmall,
+                                      ),
                                     if (manga.source?.displayName != null) ...[
-                                      const Text(' • '),
+                                      if (showStatus) const Text(' • '),
                                       InkWell(
                                         onTap: manga.source!.id.isNotBlank
                                             ? () => SourceTypeRoute(
