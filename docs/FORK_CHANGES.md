@@ -22,6 +22,9 @@ It is computed from the library list the Library screen already loads, so it
 costs no extra server query. Mihon's "Read duration" is left out because the
 Suwayomi server doesn't record reading time; "Unread chapters" takes its place.
 
+On desktop and other wide windows there is no More tab, so the sidebar foot
+gets a **Statistics** row above Incognito (`desktop_sidebar.dart`).
+
 Files: `lib/src/features/statistics/**`, `more_screen.dart` (menu row),
 `router_config.dart` + `sub_routes/history_routes.dart` (`/more/statistics`
 route), `app_en.arb` (`stats*` strings), tests in `test/src/features/statistics/`.
@@ -129,7 +132,7 @@ route), `app_en.arb` (`stats*` strings), tests in `test/src/features/statistics/
   text size six tabs need ~4 px of scroll; that test now allows it.
 
 ## What to check by hand on each platform
-- **Windows**: F11 fullscreen (upstream's), Built-in FlareSolverr with the
+- **Windows**: Statistics row in the sidebar foot (expanded and collapsed), F11 fullscreen (upstream's), Built-in FlareSolverr with the
   bundled folder, Dropbox connect/backup/restore, sidebar selection on every
   tab including Upcoming and Settings.
 - **Android**: bottom bar with Upcoming (6 tabs when Updates and Downloads

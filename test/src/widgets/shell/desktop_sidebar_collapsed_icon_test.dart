@@ -8,6 +8,7 @@
 // padding a row is 44 px wide, and the expanded layout's 12 px horizontal row
 // padding left only 20 px for a 24 px icon, drawing circles as tall ovals.
 
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -100,10 +101,15 @@ void main() {
       );
     }
     // Collapsed rows carry none of the expanded layout's 12 px padding:
-    // six destinations plus the Incognito and Settings foot rows.
+    // six destinations plus the Statistics, Incognito and Settings foot rows.
     final rows = _rowContainers(44);
-    expect(rows, findsNWidgets(8));
-    for (var i = 0; i < 8; i++) {
+    expect(rows, findsNWidgets(9));
+    expect(
+      find.byIcon(FluentIcons.data_bar_vertical_24_regular),
+      findsOneWidget,
+      reason: 'desktop has no More tab, so Statistics sits in the foot',
+    );
+    for (var i = 0; i < 9; i++) {
       expect(
         tester.widget<Container>(rows.at(i)).padding,
         isNot(const EdgeInsets.symmetric(horizontal: 12)),
