@@ -74,6 +74,7 @@ import '../features/settings/presentation/settings/settings_pane_scope.dart';
 import '../features/settings/presentation/settings/settings_screen.dart';
 import '../features/settings/presentation/settings/settings_window.dart';
 import '../features/settings/presentation/sync/sync_screen.dart';
+import '../features/statistics/presentation/statistics_screen.dart';
 import '../features/tracking/presentation/settings/tracking_settings_screen.dart';
 import '../utils/extensions/custom_extensions.dart';
 import '../utils/motion/reduce_motion.dart';
@@ -113,6 +114,7 @@ abstract class Routes {
   static const downloads = '/downloads';
 
   static const history = 'history';
+  static const statistics = 'statistics';
   static const moreUpdates = 'updates';
   static const moreDownloads = 'downloads';
 
@@ -320,6 +322,7 @@ GoRouter routerConfig(Ref ref) {
               path: Routes.more,
               routes: [
                 TypedGoRoute<HistoryRoute>(path: Routes.history),
+                TypedGoRoute<StatisticsRoute>(path: Routes.statistics),
                 TypedGoRoute<MoreUpdatesRoute>(path: Routes.moreUpdates),
                 TypedGoRoute<MoreDownloadsRoute>(path: Routes.moreDownloads),
                 TypedShellRoute<SettingsWindowShellRoute>(

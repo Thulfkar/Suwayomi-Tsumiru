@@ -220,6 +220,14 @@ class MoreScreen extends ConsumerWidget {
                         ),
                         onTap: () => const HistoryRoute().push(context),
                       ),
+                    SettingsGroupRow(
+                      icon: FluentIcons.data_bar_vertical_24_regular,
+                      title: context.l10n.statistics,
+                      trailing: const Icon(
+                        FluentIcons.chevron_right_24_regular,
+                      ),
+                      onTap: () => const StatisticsRoute().push(context),
+                    ),
                     if (!context.usesDesktopShell && !showNavDownloads)
                       SettingsGroupRow(
                         icon: FluentIcons.arrow_download_24_regular,
