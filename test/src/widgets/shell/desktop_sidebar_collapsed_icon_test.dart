@@ -8,6 +8,7 @@
 // padding a row is 44 px wide, and the expanded layout's 12 px horizontal row
 // padding left only 20 px for a 24 px icon, drawing circles as tall ovals.
 
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,18 +84,16 @@ void main() {
         (w) => w is Icon && navIcons.contains(w.icon),
       ),
     );
-    // Five destinations: More left the desktop sidebar for the foot below.
-    expect(icons, findsNWidgets(5));
+    // Six destinations (Upcoming included): More left the desktop sidebar for the foot below.
+    expect(icons, findsNWidgets(NavigationBarData.desktopNavList.length));
+    expect(NavigationBarData.desktopNavList, hasLength(6));
     // The selected destination settles on its filled glyph.
     expect(
       find.byIcon(NavigationBarData.desktopNavList[0].activeIcon),
       findsOneWidget,
     );
-    expect(
-      find.byIcon(NavigationBarData.desktopNavList[0].icon),
-      findsNothing,
-    );
-    for (var i = 0; i < 5; i++) {
+    expect(find.byIcon(NavigationBarData.desktopNavList[0].icon), findsNothing);
+    for (var i = 0; i < 6; i++) {
       expect(
         tester.getSize(icons.at(i)),
         const Size(24, 24),
@@ -102,10 +101,15 @@ void main() {
       );
     }
     // Collapsed rows carry none of the expanded layout's 12 px padding:
-    // five destinations plus the Incognito and Settings foot rows.
+    // six destinations plus the Statistics, Incognito and Settings foot rows.
     final rows = _rowContainers(44);
-    expect(rows, findsNWidgets(7));
-    for (var i = 0; i < 7; i++) {
+    expect(rows, findsNWidgets(9));
+    expect(
+      find.byIcon(FluentIcons.data_bar_vertical_24_regular),
+      findsOneWidget,
+      reason: 'desktop has no More tab, so Statistics sits in the foot',
+    );
+    for (var i = 0; i < 9; i++) {
       expect(
         tester.widget<Container>(rows.at(i)).padding,
         isNot(const EdgeInsets.symmetric(horizontal: 12)),

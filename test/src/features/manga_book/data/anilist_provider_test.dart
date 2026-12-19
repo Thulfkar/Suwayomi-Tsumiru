@@ -19,6 +19,49 @@ void main() {
     );
   }
 
+  group('pickAnilistSearchMatch', () {
+    Map<String, Object?> media(
+      String english, [
+      List<String> synonyms = const [],
+    ]) => {
+      'title': {'english': english, 'romaji': null, 'native': null},
+      'synonyms': synonyms,
+    };
+
+    test('an exact title wins over sequels that contain it', () {
+      final picked = pickAnilistSearchMatch([
+        media('Solo Leveling: Ragnarok'),
+        media('Solo Leveling'),
+      ], 'Solo Leveling');
+      expect(picked, [media('Solo Leveling')]);
+    });
+
+    test('a synonym counts as the title', () {
+      final picked = pickAnilistSearchMatch([
+        media('Its Been 30 Years', ['30 Years After the Prologue']),
+      ], '30 Years After the Prologue');
+      expect(picked, hasLength(1));
+    });
+
+    test('the only result containing the title is used', () {
+      expect(
+        pickAnilistSearchMatch([media('The Extra Academy')], 'Extra Academy'),
+        hasLength(1),
+      );
+    });
+
+    test('nothing when the series is not there or is ambiguous', () {
+      expect(pickAnilistSearchMatch([media('Other')], 'Missing'), isEmpty);
+      expect(
+        pickAnilistSearchMatch([
+          media('Blue Lock: Episode Nagi'),
+          media('Blue Lock: Kaiser'),
+        ], 'Blue Lock'),
+        isEmpty,
+      );
+    });
+  });
+
   test('recognizes the confirmed AniList API outage response', () async {
     await expectLater(
       fetch(

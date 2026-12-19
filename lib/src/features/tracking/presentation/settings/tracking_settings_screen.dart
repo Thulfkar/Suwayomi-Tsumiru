@@ -14,6 +14,7 @@ import '../../../../widgets/compact_switch.dart';
 import '../../../../widgets/desktop/desktop_page_frame.dart';
 import '../../../../widgets/desktop/desktop_top_bar.dart';
 import '../../../../widgets/shell/detail_navigation_shell_screen.dart';
+import '../../../manga_book/data/mangaupdates/mangaupdates_repository.dart';
 import '../../../settings/search/settings_search_registry.dart';
 import '../../../settings/widgets/settings_group_card/settings_group_card.dart';
 import '../../data/tracker_repository.dart';
@@ -30,6 +31,9 @@ class TrackingSettingsScreen extends ConsumerWidget {
         .ifNull(true);
     final updateManualMarkRead = ref
         .watch(updateProgressManualMarkReadProvider)
+        .ifNull(true);
+    final mangaUpdatesEnabled = ref
+        .watch(mangaUpdatesEnabledProvider)
         .ifNull(true);
     final trackersAsync = ref.watch(trackersProvider);
     Future<void> update(Future<void> Function() write) async {
@@ -92,6 +96,20 @@ class TrackingSettingsScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
+                      if (MangaUpdatesRepository.isSupported)
+                        SettingsHighlightTarget(
+                          id: 'mangaUpdatesIntegration',
+                          child: CompactSwitchListTile(
+                            title: Text(context.l10n.mangaUpdatesIntegration),
+                            subtitle: Text(
+                              context.l10n.mangaUpdatesIntegrationDesc,
+                            ),
+                            value: mangaUpdatesEnabled,
+                            onChanged: ref
+                                .read(mangaUpdatesEnabledProvider.notifier)
+                                .update,
+                          ),
+                        ),
                     ],
                   ),
                   SettingsGroupHeading(label: context.l10n.trackers),

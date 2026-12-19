@@ -4,6 +4,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../../constants/db_keys.dart';
@@ -11,7 +13,9 @@ import '../../../../../constants/enum.dart';
 import '../../../../../utils/misc/language_flag.dart';
 import '../../../../../utils/mixin/shared_preferences_client_mixin.dart';
 import '../../../../../utils/mixin/state_provider_mixin.dart';
+import '../../../../manga_book/data/mangaupdates/mangaupdates_repository.dart';
 import '../../../../manga_book/domain/manga/manga_model.dart';
+import '../../../../manga_book/domain/mangaupdates/mangaupdates_model.dart';
 import '../../../data/default_category.dart';
 import '../../../domain/category/category_model.dart';
 import '../../../domain/library_group.dart';
@@ -161,11 +165,30 @@ List<GroupedTab> _groupBySource(List<MangaProxy> all) {
   }).toList();
 }
 
+/// The library's statuses, in display order: the four MangaUpdates groups
+/// (ongoing, completed, hiatus, axed) plus unknown, as source status names.
+const kLibraryStatuses = [
+  'ONGOING',
+  'COMPLETED',
+  'ON_HIATUS',
+  'CANCELLED',
+  'UNKNOWN',
+];
+
+/// Folds any status into [kLibraryStatuses], so MangaUpdates and source
+/// statuses share groups and filters.
+String libraryStatusGroup(String status) => switch (status) {
+  'ONGOING' => 'ONGOING',
+  'COMPLETED' || 'PUBLISHING_FINISHED' => 'COMPLETED',
+  'ON_HIATUS' => 'ON_HIATUS',
+  'CANCELLED' => 'CANCELLED',
+  _ => 'UNKNOWN',
+};
+
 List<GroupedTab> _groupByStatus(List<MangaProxy> all) {
   final Map<String, List<int>> buckets = {};
   for (final m in all) {
-    final status = statusOrder.containsKey(m.status) ? m.status : 'UNKNOWN';
-    buckets.putIfAbsent(status, () => []).add(m.id);
+    buckets.putIfAbsent(libraryStatusGroup(m.status), () => []).add(m.id);
   }
   final sorted = buckets.entries.toList()
     ..sort(
@@ -185,12 +208,67 @@ List<GroupedTab> _groupByStatus(List<MangaProxy> all) {
 String _statusLabel(String status) => switch (status) {
   'ONGOING' => 'Ongoing',
   'COMPLETED' => 'Completed',
-  'PUBLISHING_FINISHED' => 'Publishing finished',
-  'LICENSED' => 'Licensed',
-  'ON_HIATUS' => 'On hiatus',
-  'CANCELLED' => 'Cancelled',
+  'ON_HIATUS' => 'Hiatus',
+  'CANCELLED' => 'Axed',
   _ => 'Unknown',
 };
+
+/// The status [mangaUpdates] gives a series, in the source's status names.
+String mangaUpdatesStatusName(MangaUpdatesStatus status) => switch (status) {
+  MangaUpdatesStatus.ongoing => 'ONGOING',
+  MangaUpdatesStatus.completed => 'COMPLETED',
+  MangaUpdatesStatus.hiatus => 'ON_HIATUS',
+  MangaUpdatesStatus.axed => 'CANCELLED',
+  MangaUpdatesStatus.unknown => 'UNKNOWN',
+};
+
+/// Each library series' status from [kLibraryStatuses]: MangaUpdates' status
+/// when it's cached for the series, else the source's. Series MangaUpdates
+/// hasn't been asked about yet are fetched in the background, and this
+/// rebuilds once they arrive.
+@riverpod
+Future<Map<int, String>> libraryStatuses(Ref ref) async {
+  final allFuture = ref.watch(libraryMangaListProvider.future);
+  final mangaUpdates = watchMangaUpdatesEnabled(ref)
+      ? ref.watch(mangaUpdatesRepositoryProvider)
+      : null;
+  final trackerIdFuture = mangaUpdates != null
+      ? ref.watch(mangaUpdatesTrackerIdProvider.future)
+      : Future<int?>.value();
+  final all = await allFuture ?? const <MangaDto>[];
+  final trackerId = await trackerIdFuture;
+
+  final statuses = <int, String>{};
+  final toWarm = <({String title, String? linkedSeriesId})>[];
+  for (final manga in all) {
+    String? fromMangaUpdates;
+    if (mangaUpdates != null) {
+      final linked = linkedMangaUpdatesId(manga, trackerId);
+      final cached = mangaUpdates.peek(
+        title: manga.title,
+        linkedSeriesId: linked,
+      );
+      final status = cached.info?.status;
+      if (status != null && status != MangaUpdatesStatus.unknown) {
+        fromMangaUpdates = mangaUpdatesStatusName(status);
+      }
+      if (cached.needsFetch) {
+        toWarm.add((title: manga.title, linkedSeriesId: linked));
+      }
+    }
+    statuses[manga.id] = libraryStatusGroup(
+      fromMangaUpdates ?? manga.status.name,
+    );
+  }
+  if (mangaUpdates != null && toWarm.isNotEmpty) {
+    unawaited(
+      mangaUpdates.warm(toWarm).then((changed) {
+        if (changed && ref.mounted) ref.invalidateSelf();
+      }),
+    );
+  }
+  return statuses;
+}
 
 /// Name-derived IDs remain stable as buckets change; prefixes separate namespaces.
 int _nameId(String prefix, String name) => Object.hash(prefix, name);
@@ -339,11 +417,31 @@ Future<List<GroupedTab>> libraryGroupedTabs(Ref ref) async {
       ? ref.watch(settledDefaultCategoryIdProvider)
       : null;
   final allFuture = ref.watch(libraryMangaListProvider.future);
+  // Grouping by status uses the same status as the library's status filters.
+  final statusesFuture = groupType == LibraryGroup.byStatus
+      ? ref.watch(libraryStatusesProvider.future)
+      : Future.value(const <int, String>{});
 
   final all = await allFuture;
   if (all == null) return const [];
 
-  final proxies = all.map(mangaToProxy).toList();
+  var proxies = all.map(mangaToProxy).toList();
+  if (groupType == LibraryGroup.byStatus) {
+    final statuses = await statusesFuture;
+    proxies = [
+      for (final proxy in proxies)
+        (
+          id: proxy.id,
+          sourceId: proxy.sourceId,
+          sourceName: proxy.sourceName,
+          sourceLang: proxy.sourceLang,
+          status: statuses[proxy.id] ?? proxy.status,
+          categoryIds: proxy.categoryIds,
+          trackStatuses: proxy.trackStatuses,
+          tags: proxy.tags,
+        ),
+    ];
+  }
   return groupLibrary(
     proxies,
     groupType,

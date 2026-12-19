@@ -15,7 +15,6 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../constants/app_sizes.dart';
-import '../../../../routes/router_config.dart';
 import '../../../../utils/extensions/custom_extensions.dart';
 import '../../../../utils/hooks/paging_controller_hook.dart';
 import '../../../../utils/motion/reduce_motion.dart';
@@ -1219,39 +1218,11 @@ class UpdatesScreen extends HookConsumerWidget {
         ),
       ),
     );
-    DesktopToolbarBox buildUpcomingBox(bool compact) => DesktopToolbarBox(
-      child: InkWell(
-        onTap: () => const UpcomingRoute().push(context),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: compact
-              ? const Icon(FluentIcons.calendar_month_24_regular, size: 20)
-              : Row(
-                  spacing: 8,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      FluentIcons.calendar_month_24_regular,
-                      size: 20,
-                    ),
-                    Text(context.l10n.upcoming),
-                  ],
-                ),
-        ),
-      ),
-    );
     List<Widget> desktopActions(bool compact) => [
       if (compact)
         Tooltip(message: updateState.label, child: buildUpdateBox(true))
       else
         buildUpdateBox(false),
-      if (compact)
-        Tooltip(
-          message: context.l10n.upcoming,
-          child: buildUpcomingBox(true),
-        )
-      else
-        buildUpcomingBox(false),
       if (compact)
         Tooltip(message: context.l10n.filter, child: buildFilterBox(true))
       else
@@ -1301,11 +1272,6 @@ class UpdatesScreen extends HookConsumerWidget {
             builder: (_) => const UpdatesFilterSheet(),
             sheetAnimationStyle: context.motionStyle,
           ),
-        ),
-        IconButton(
-          icon: const Icon(FluentIcons.calendar_month_24_regular),
-          tooltip: context.l10n.upcoming,
-          onPressed: () => const UpcomingRoute().push(context),
         ),
         const UpdateStatusPopupMenu(),
       ],

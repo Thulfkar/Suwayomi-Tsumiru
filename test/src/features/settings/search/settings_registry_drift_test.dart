@@ -23,6 +23,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tsumiru/src/constants/app_distribution.dart';
 import 'package:tsumiru/src/constants/app_theme.dart';
 import 'package:tsumiru/src/constants/db_keys.dart';
 import 'package:tsumiru/src/constants/enum.dart';
@@ -278,7 +279,17 @@ void _expectIdsMatchRegistry(
       )
       .map((w) => w.id)
       .toList();
-  final ids = registered.map((e) => e.id).toList();
+  // Builds without self-updates hide the app-update switch; its entry stays
+  // registered (hidden from search) so older ids keep resolving.
+  final ids = registered
+      .map((e) => e.id)
+      .where(
+        (id) =>
+            !isGooglePlayBuild ||
+            (id != 'notificationsAppUpdates' &&
+                id != 'checkForUpdatesOnLaunch'),
+      )
+      .toList();
   expect(
     onScreen.toSet(),
     ids.toSet(),

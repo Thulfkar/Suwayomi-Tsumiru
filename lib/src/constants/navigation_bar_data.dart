@@ -10,7 +10,11 @@ import 'package:material_ui/material_ui.dart';
 import '../utils/extensions/custom_extensions.dart';
 
 /// Which approved motion a destination icon plays on selection changes.
-enum NavMotion { library, updates, history, browse, downloads, more }
+enum NavMotion { library, updates, upcoming, history, browse, downloads, more }
+
+/// Upcoming is the last shell branch (appended so older branch indices hold);
+/// the navigation bars still list it right after Updates.
+const int kUpcomingBranchIndex = 6;
 
 class NavigationBarData {
   final String Function(BuildContext context) label;
@@ -33,6 +37,13 @@ class NavigationBarData {
       motion: NavMotion.updates,
       branchIndex: 1,
       label: (context) => context.l10n.updates,
+    ),
+    NavigationBarData(
+      icon: FluentIcons.calendar_month_24_regular,
+      activeIcon: FluentIcons.calendar_month_24_filled,
+      motion: NavMotion.upcoming,
+      branchIndex: kUpcomingBranchIndex,
+      label: (context) => context.l10n.upcoming,
     ),
     NavigationBarData(
       icon: FluentIcons.history_24_regular,
@@ -79,6 +90,13 @@ class NavigationBarData {
       motion: NavMotion.updates,
       branchIndex: 1,
       label: (context) => context.l10n.updates,
+    ),
+    NavigationBarData(
+      icon: FluentIcons.calendar_month_24_regular,
+      activeIcon: FluentIcons.calendar_month_24_filled,
+      motion: NavMotion.upcoming,
+      branchIndex: kUpcomingBranchIndex,
+      label: (context) => context.l10n.upcoming,
     ),
     NavigationBarData(
       icon: FluentIcons.history_24_regular,

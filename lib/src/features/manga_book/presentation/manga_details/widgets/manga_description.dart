@@ -14,7 +14,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../constants/app_sizes.dart';
-import '../../../../../graphql/__generated__/schema.graphql.dart';
 import '../../../../../routes/navigation.dart';
 import '../../../../../utils/extensions/custom_extensions.dart';
 import '../../../../../utils/launch_url_in_web.dart';
@@ -30,10 +29,12 @@ import '../../../../offline/presentation/series_offline_button.dart';
 import '../../../../settings/presentation/appearance/widgets/manga_thumbnail_backdrop/manga_thumbnail_backdrop_tile.dart';
 import '../../../../settings/presentation/appearance/widgets/show_series_rating/show_series_rating_tile.dart';
 import '../../../../tracking/presentation/hub/track_sheet.dart';
+import '../../../data/mangaupdates/mangaupdates_repository.dart';
+import '../../../domain/manga/graphql/__generated__/fragment.graphql.dart';
 import '../../../domain/manga/manga_model.dart';
+import '../../../domain/mangaupdates/mangaupdates_model.dart';
 import '../../manga_thumbnail_viewer/cover_viewer.dart';
 import '../controller/manga_details_controller.dart';
-import '../controller/next_update_controller.dart';
 import '../manga_notes_screen.dart';
 import '../server_web_url.dart';
 import 'chapter_context_menu.dart';
@@ -42,6 +43,8 @@ import 'edit_manga_category_dialog.dart';
 import 'manga_action_button.dart';
 import 'manga_rating_bar.dart';
 import 'manga_user_tags_row.dart';
+import 'mangaupdates_alternative_titles.dart';
+import 'mangaupdates_info_row.dart';
 import 'series_header.dart';
 import 'series_info_column.dart';
 import 'tag_actions_menu.dart';
@@ -175,70 +178,50 @@ class MangaDescription extends HookConsumerWidget {
       if (context.mounted) val.showToastOnError(ref.read(toastProvider));
     }
 
-    final prediction = ref.watch(mangaNextUpdateProvider(mangaId: manga.id));
-    final soonDays = manga.status == Enum$MangaStatus.COMPLETED
+    final mangaUpdatesAsync = ref.watch(
+      mangaUpdatesInfoProvider(mangaId: manga.id),
+    );
+    final mangaUpdatesInfo = mangaUpdatesAsync.value;
+    // Until the first MangaUpdates answer, hold back the source's description
+    // and genres so they don't flash before being replaced.
+    final awaitingMangaUpdates =
+        mangaUpdatesAsync.isLoading && !mangaUpdatesAsync.hasValue;
+    final description =
+        mangaUpdatesInfo?.description ??
+        (awaitingMangaUpdates ? null : manga.description);
+    final genres =
+        mangaUpdatesInfo != null && mangaUpdatesInfo.genres.isNotEmpty
+        ? mangaUpdatesInfo.genres
+        : awaitingMangaUpdates
+        ? const <String>[]
+        : manga.genre.where((e) => e.isNotBlank).toList();
+    final mangaUpdatesAuthor = mangaUpdatesInfo == null
         ? null
-        : prediction?.daysUntil(DateTime.now());
+        : mangaUpdatesCreditLine(context, mangaUpdatesInfo);
+    // The header widgets read the author off the series; give them MangaUpdates' credit.
+    final headerManga = mangaUpdatesAuthor == null
+        ? manga
+        : manga.copyWith(author: mangaUpdatesAuthor);
 
-    final soonWidget = soonDays == null
-        ? null
-        : InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: () => showDialog<void>(
-              context: context,
-              builder: (dialogContext) => AlertDialog(
-                title: Text(context.l10n.smartUpdate),
-                content: Text(
-                  context.l10n.smartUpdateExpected(
-                    context.l10n.dayCount(soonDays),
-                    context.l10n.dayCount(prediction?.intervalDays ?? 7),
-                  ),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(dialogContext).pop(),
-                    child: Text(context.l10n.close),
-                  ),
-                ],
-              ),
-              animationStyle: context.motionStyle,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  FluentIcons.hourglass_24_regular,
-                  size: 14,
-                  color: soonDays <= 1
-                      ? cs.primary
-                      : context.textTheme.bodySmall?.color,
-                ),
-                const SizedBox(width: 4),
-                Flexible(
-                  child: Text(
-                    twoColumn
-                        ? context.l10n.seriesNextChapterExpected(soonDays)
-                        : soonDays == 0
-                        ? context.l10n.soon
-                        : context.l10n.inNDays(soonDays),
-                    style: context.textTheme.bodySmall?.copyWith(
-                      color: soonDays <= 1 ? cs.primary : null,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
+    // MangaUpdates' status replaces the source's; the source's shows only
+    // when MangaUpdates has none.
+    final showSourceStatus =
+        mangaUpdatesInfo == null ||
+        mangaUpdatesInfo.status == MangaUpdatesStatus.unknown;
+
+    final belowStatus = MangaUpdatesInfoRow.shows(mangaUpdatesInfo)
+        ? MangaUpdatesInfoRow(info: mangaUpdatesInfo!)
+        : null;
 
     final notes = manga.webUiNotes;
     Widget descriptionSection(bool expanded, bool showToggle) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (manga.description.isNotBlank || notes.isNotBlank)
+        if (description.isNotBlank || notes.isNotBlank)
           Padding(
             padding: KEdgeInsets.a16.size.onDesktopPageLine(context),
             child: MangaDescriptionBody(
-              description: manga.description ?? '',
+              description: description ?? '',
               notes: notes,
               onEditNotes: !twoColumn && inLibrary
                   ? () => Navigator.of(context).push(
@@ -271,17 +254,14 @@ class MangaDescription extends HookConsumerWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 AddUserTagChip(mangaId: manga.id),
-                ...manga.genre
-                    .where((e) => e.isNotBlank)
-                    .map<Widget>(
-                      (e) => Builder(
-                        builder: (chipContext) => _SeriesGenreChip(
-                          label: e,
-                          onTap: () =>
-                              showTagActionsMenu(chipContext, ref, tag: e),
-                        ),
-                      ),
+                ...genres.map<Widget>(
+                  (e) => Builder(
+                    builder: (chipContext) => _SeriesGenreChip(
+                      label: e,
+                      onTap: () => showTagActionsMenu(chipContext, ref, tag: e),
                     ),
+                  ),
+                ),
               ],
             ),
           )
@@ -290,7 +270,7 @@ class MangaDescription extends HookConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12)
                 .onDesktopPageLine(context),
             child: CollapsedSeriesTags(
-              tags: manga.genre.where((e) => e.isNotBlank).toList(),
+              tags: genres,
               leading: AddUserTagChip(mangaId: manga.id),
               onExpand: toggleExpanded,
               onTagTap: (chipContext, tag) =>
@@ -310,8 +290,9 @@ class MangaDescription extends HookConsumerWidget {
       children: [
         if (!showBackdrop)
           SeriesHeader(
-            manga: manga,
-            belowStatus: soonWidget,
+            manga: headerManga,
+            belowStatus: belowStatus,
+            showStatus: showSourceStatus,
             onLibraryPressed: toggleLibrary,
           )
         else
@@ -394,8 +375,9 @@ class MangaDescription extends HookConsumerWidget {
                 ),
               if (twoColumn)
                 SeriesHeader(
-                  manga: manga,
-                  belowStatus: soonWidget,
+                  manga: headerManga,
+                  belowStatus: belowStatus,
+                  showStatus: showSourceStatus,
                   onLibraryPressed: toggleLibrary,
                 )
               else
@@ -408,13 +390,15 @@ class MangaDescription extends HookConsumerWidget {
                     start: kListTilePadding + kMangaCoverCardInset / 2,
                     top: kListTilePadding + kMangaCoverCardInset / 2,
                     child: MangaCoverDescriptiveListTile(
-                      manga: manga,
+                      manga: headerManga,
                       showBadges: false,
                       onCoverPressed: () => openCoverViewer(context, manga),
                       onTitleClicked: (query) =>
                           openGlobalSearch(context, query: query),
-                      belowStatus: soonWidget,
+                      belowStatus: belowStatus,
                       titleMaxLines: null,
+                      authorMaxLines: 3,
+                      showStatus: showSourceStatus,
                     ),
                   ),
                 ),
@@ -568,6 +552,10 @@ class MangaDescription extends HookConsumerWidget {
               ),
             ],
           ),
+        // Other names from MangaUpdates; nothing when it lists none.
+        MangaAlternativeTitles(
+          titles: mangaUpdatesInfo?.alternativeTitles ?? const [],
+        ),
         MangaUserTagsRow(mangaId: manga.id),
       ],
     );

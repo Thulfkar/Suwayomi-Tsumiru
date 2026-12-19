@@ -27,3 +27,19 @@ class HistoryRoute extends GoRouteData with $HistoryRoute {
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
       detailNavigationPage(context, state, _screen);
 }
+
+/// More → Statistics: library numbers in the style of Mihon.
+class StatisticsRoute extends GoRouteData with $StatisticsRoute {
+  const StatisticsRoute();
+
+  static final $parentNavigatorKey = _quickOpenNavigatorKey;
+
+  Widget get _screen => const StatisticsScreen();
+
+  @override
+  Widget build(context, state) => DetailNavigationShellScreen(child: _screen);
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      detailNavigationPage(context, state, _screen);
+}

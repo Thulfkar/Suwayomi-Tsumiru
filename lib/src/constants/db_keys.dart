@@ -92,6 +92,15 @@ enum DBKeys {
   updatesDisplayMode(null),
   upcomingView(null),
   upcomingShowPastReleases(true),
+  mangaUpdatesIntegration(true),
+  // Run the FlareSolverr bundled with the Windows app.
+  localFlareSolverr(false),
+  // Dropbox backups: days between automatic ones (0 = off), copies kept.
+  dropboxBackupIntervalDays(0),
+  dropboxBackupKeep(5),
+  dropboxBackupLastAt(0),
+  dropboxBackupLastAttempt(0),
+  dropboxBackupLastError(''),
   historyFilterUnfinishedSeries(null),
   historyFilterUnread(null),
   historyFilterInLibrary(null),
@@ -189,7 +198,9 @@ enum DBKeys {
   libraryGroupType(0),
   mangaFilterLewd(null),
   // 0 disables the minimum-rating filter.
+  // Legacy 0..5 star minimum; read once to seed mangaFilterMinScore.
   mangaFilterMinRating(0),
+  mangaFilterMinScore(0),
   filterCategories(false),
   filterCategoriesInclude(<String>[]),
   filterCategoriesExclude(<String>[]),
