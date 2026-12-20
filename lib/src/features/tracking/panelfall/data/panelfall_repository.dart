@@ -51,6 +51,49 @@ class PanelfallRepository {
   Future<void> removeLink(int mangaId) =>
       mangaBook.deleteMangaMeta(mangaId: mangaId, key: kPanelfallLinkMetaKey);
 
+  /// Series found by [refs] (`anilist:ID`, `mal:ID`) first, then by title.
+  Future<List<PanelfallSearchResult>> findSeries({
+    required String apiKey,
+    required String query,
+    Iterable<String> refs = const [],
+  }) async {
+    final panelfall = api(apiKey);
+    final found = <PanelfallSearchResult>[];
+    bool isNew(PanelfallSeries series) =>
+        found.every((r) => r.series.id != series.id);
+    for (final r in refs.where((r) => r.isNotEmpty)) {
+      final series = await panelfall.series(r);
+      if (series != null && isNew(series)) {
+        found.add(PanelfallSearchResult(series, matchedById: true));
+      }
+    }
+    if (query.trim().isNotEmpty) {
+      for (final series in await panelfall.search(query.trim())) {
+        if (isNew(series)) found.add(PanelfallSearchResult(series));
+      }
+    }
+    return found;
+  }
+
+  /// Links [mangaId] to [series]. A series new to the reader's library starts
+  /// on Want to read, then catches up on chapters already read here (which
+  /// moves it to Reading). Returns Panelfall's warning, if any.
+  Future<String?> linkSeries({
+    required String apiKey,
+    required int mangaId,
+    required PanelfallSeries series,
+  }) async {
+    await saveLink(
+      mangaId,
+      PanelfallLink(seriesId: series.id, title: series.title, url: series.url),
+    );
+    final panelfall = api(apiKey);
+    if (await panelfall.entry(series.id) == null) {
+      await panelfall.updateEntry(series.id, shelf: PanelfallShelf.plan);
+    }
+    return syncProgress(apiKey: apiKey, mangaId: mangaId);
+  }
+
   /// Sends the highest read chapter of [mangaId] to Panelfall when the manga
   /// is linked and Panelfall holds less. Returns Panelfall's warning, if any.
   Future<String?> syncProgress({
@@ -153,20 +196,7 @@ Future<List<PanelfallSearchResult>> panelfallSearch(
 }) async {
   final key = await ref.watch(panelfallApiKeyProvider.future);
   if (key == null) return const [];
-  final api = ref.read(panelfallRepositoryProvider).api(key);
-  final found = <PanelfallSearchResult>[];
-  bool isNew(PanelfallSeries series) =>
-      found.every((r) => r.series.id != series.id);
-  for (final r in refs.split(',').where((r) => r.isNotEmpty)) {
-    final series = await api.series(r);
-    if (series != null && isNew(series)) {
-      found.add(PanelfallSearchResult(series, matchedById: true));
-    }
-  }
-  if (query.trim().isNotEmpty) {
-    for (final series in await api.search(query.trim())) {
-      if (isNew(series)) found.add(PanelfallSearchResult(series));
-    }
-  }
-  return found;
+  return ref
+      .read(panelfallRepositoryProvider)
+      .findSeries(apiKey: key, query: query, refs: refs.split(','));
 }

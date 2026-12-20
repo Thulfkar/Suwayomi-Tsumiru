@@ -53,6 +53,20 @@ Files: `lib/src/features/tracking/panelfall/**`, `track_sheet.dart` (card),
 reading), `app_en.arb` (`panelfall*` strings), tests in
 `test/src/features/tracking/panelfall/`.
 
+### Mass tracking
+Select titles in the library, then More (⋮) → Track. Pick one tracker (any
+server tracker you are logged in to, or Panelfall) and every selected title is
+matched one by one: by AniList/MAL id first (Panelfall), then by exact title,
+else the tracker's top result is marked "best guess". Titles already tracked
+there are skipped. Tap any title to search and pick a different match, untick
+the ones you don't want, then Track. Requests are spaced out (0.8 s per title
+on server trackers, 3 s on Panelfall, one retry after a Panelfall rate limit).
+
+Files: `tracking/presentation/bulk/bulk_track_sheet.dart`,
+`tracking/domain/bulk_track_match.dart` (+ test),
+`category_manga_list.dart` (menu item), `panelfall_repository.dart`
+(`findSeries` / `linkSeries`, shared with the Panelfall card).
+
 ## Changes carried over from the v1.6.5 fork
 
 ### MangaUpdates integration
@@ -170,6 +184,8 @@ reading), `app_en.arb` (`panelfall*` strings), tests in
 - **Panelfall (all native platforms)**: log in with a key from the track
   sheet, link a series, read a chapter and check the count on panelfall.com;
   log out from Settings → Tracking.
+- **Mass tracking (all platforms)**: select a few titles, More → Track, pick
+  a tracker, fix a "best guess", Track; check each series page shows the link.
 
 ## Every file the v1.6.5 fork changed
 

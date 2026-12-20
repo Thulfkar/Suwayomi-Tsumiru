@@ -46,6 +46,7 @@ import '../../../offline/presentation/offline_action_confirmations.dart';
 import '../../../offline/presentation/offline_view_loading.dart';
 import '../../../settings/presentation/appearance/widgets/eink_mode/eink_mode_settings.dart';
 import '../../../tracking/domain/track_progress_gate.dart';
+import '../../../tracking/presentation/bulk/bulk_track_sheet.dart';
 import '../../data/default_category.dart';
 import 'controller/library_controller.dart';
 import 'controller/library_manga_list.dart';
@@ -473,6 +474,15 @@ class CategoryMangaList extends HookConsumerWidget {
                       lastSelectedId.value = null;
                       startMigration(context, mangaIds: ids);
                     },
+                    onTrack: () {
+                      final selected = items
+                          .where((m) => selection.value.contains(m.id))
+                          .toList();
+                      if (selected.isEmpty) return;
+                      selection.value = const {};
+                      lastSelectedId.value = null;
+                      showBulkTrackSheet(context, selected);
+                    },
                   )
             : null;
 
@@ -552,6 +562,7 @@ class _SelectionBar extends StatelessWidget {
     required this.onDownloadToServer,
     required this.onEditCategories,
     required this.onMigrate,
+    required this.onTrack,
   });
 
   final int count;
@@ -563,6 +574,7 @@ class _SelectionBar extends StatelessWidget {
   final ValueChanged<DownloadPreset>? onDownloadToServer;
   final VoidCallback onEditCategories;
   final VoidCallback onMigrate;
+  final VoidCallback onTrack;
 
   PopupMenuItem<VoidCallback> _moreItem(
     IconData icon,
@@ -609,6 +621,7 @@ class _SelectionBar extends StatelessWidget {
           itemBuilder: (context) => [
             _moreItem(FluentIcons.select_all_on_24_regular, 'Select all', onSelectAll),
             _moreItem(FluentIcons.arrow_circle_down_24_regular, 'Keep on device', onKeepOffline),
+            _moreItem(FluentIcons.arrow_sync_24_regular, context.l10n.track, onTrack),
             _moreItem(
               FluentIcons.arrow_swap_24_regular,
               context.l10n.bulkMigrationTitle,

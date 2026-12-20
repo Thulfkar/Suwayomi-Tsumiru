@@ -496,21 +496,7 @@ class PanelfallSearchSheet extends HookConsumerWidget {
       final repo = ref.read(panelfallRepositoryProvider);
       final toast = ref.read(toastProvider);
       final result = await AsyncValue.guard(() async {
-        final api = repo.api(key);
-        await repo.saveLink(
-          mangaId,
-          PanelfallLink(
-            seriesId: series.id,
-            title: series.title,
-            url: series.url,
-          ),
-        );
-        // New to the library: start on Want to read, then catch up on
-        // chapters already read here (which moves it to Reading).
-        if (await api.entry(series.id) == null) {
-          await api.updateEntry(series.id, shelf: PanelfallShelf.plan);
-        }
-        return repo.syncProgress(apiKey: key, mangaId: mangaId);
+        return repo.linkSeries(apiKey: key, mangaId: mangaId, series: series);
       });
       if (!context.mounted) return;
       binding.value = false;
