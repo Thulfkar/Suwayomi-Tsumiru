@@ -6,34 +6,20 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../utils/extensions/custom_extensions.dart';
-
-/// A plain letter mark; Panelfall's own logo isn't bundled.
+/// Panelfall's app icon, taken from panelfall.com.
 class PanelfallIcon extends StatelessWidget {
   const PanelfallIcon({super.key, this.size = 24});
+
+  static const assetPath = 'assets/icons/panelfall.png';
 
   final double size;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = context.theme.colorScheme;
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(size / 4),
-      ),
-      child: Text(
-        'P',
-        style: TextStyle(
-          color: scheme.onSecondaryContainer,
-          fontWeight: FontWeight.w700,
-          fontSize: size * 0.55,
-          height: 1,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Image.asset(
+    assetPath,
+    width: size,
+    height: size,
+    filterQuality: FilterQuality.medium,
+    semanticLabel: 'Panelfall',
+  );
 }

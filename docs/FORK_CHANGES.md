@@ -48,7 +48,8 @@ the Suwayomi server has no Panelfall tracker, so Tsumiru talks to it directly.
 - Only syncs when reading in Tsumiru (other Suwayomi clients don't know about
   it). Off on the web build because Panelfall's CORS policy is unknown.
 
-Files: `lib/src/features/tracking/panelfall/**`, `track_sheet.dart` (card),
+Files: `lib/src/features/tracking/panelfall/**`, `assets/icons/panelfall.png`
+(Panelfall's icon from panelfall.com), `track_sheet.dart` (card),
 `tracking_settings_screen.dart` (tile), `track_progress_gate.dart` (sync after
 reading), `app_en.arb` (`panelfall*` strings), tests in
 `test/src/features/tracking/panelfall/`.
