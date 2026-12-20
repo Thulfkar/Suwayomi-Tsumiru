@@ -4908,5 +4908,74 @@
   "statsTrackersUsed": "Trackers used",
   "statsYourScores": "Your scores",
   "statsScoredTitles": "Scored titles",
-  "statsNotApplicable": "N/A"
+  "statsNotApplicable": "N/A",
+  "panelfallApiKey": "API key",
+  "@panelfallApiKey": {
+    "description": "Label of the password field where the reader pastes their Panelfall API key"
+  },
+  "panelfallApiKeyHelp": "Paste the API key from your Panelfall account. The Panelfall API needs Panelfall+. The key stays on this device.",
+  "@panelfallApiKeyHelp": {
+    "description": "Explanation under the Panelfall API key field"
+  },
+  "panelfallLogInWithKey": "Log in with API key",
+  "@panelfallLogInWithKey": {
+    "description": "Button on the Panelfall card in the track sheet when no Panelfall key is saved yet"
+  },
+  "panelfallLoggedInAs": "Logged in as {username}",
+  "@panelfallLoggedInAs": {
+    "description": "Subtitle of the Panelfall tracker tile when a key is saved",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "panelfallLogOutMessage": "This removes your Panelfall API key from this device. Tracked series stay linked.",
+  "@panelfallLogOutMessage": {
+    "description": "Confirmation message before removing the Panelfall API key"
+  },
+  "panelfallErrorUnauthorized": "Panelfall didn't accept this key. Check it, or make a new one on Panelfall.",
+  "@panelfallErrorUnauthorized": {
+    "description": "Error when Panelfall answers 401 for the API key"
+  },
+  "panelfallErrorNeedsPlus": "The Panelfall API needs Panelfall+ on this account.",
+  "@panelfallErrorNeedsPlus": {
+    "description": "Error when Panelfall answers 403 because the account has no Panelfall+"
+  },
+  "panelfallErrorRateLimited": "Too many requests to Panelfall. Try again in a minute.",
+  "@panelfallErrorRateLimited": {
+    "description": "Error when Panelfall answers 429"
+  },
+  "panelfallShelfReading": "Reading",
+  "@panelfallShelfReading": {
+    "description": "Panelfall shelf name"
+  },
+  "panelfallShelfCompleted": "Completed",
+  "@panelfallShelfCompleted": {
+    "description": "Panelfall shelf name"
+  },
+  "panelfallShelfPlan": "Want to read",
+  "@panelfallShelfPlan": {
+    "description": "Panelfall shelf name (API value: plan)"
+  },
+  "panelfallShelfDropped": "Dropped",
+  "@panelfallShelfDropped": {
+    "description": "Panelfall shelf name"
+  },
+  "panelfallShelfMarinating": "Marinating",
+  "@panelfallShelfMarinating": {
+    "description": "Panelfall shelf name for series the reader is letting chapters pile up on"
+  },
+  "panelfallNotInLibrary": "Not in your Panelfall library yet",
+  "@panelfallNotInLibrary": {
+    "description": "Shown on a linked Panelfall card when the series has no library entry yet"
+  },
+  "panelfallMatchedById": "Matched by AniList or MyAnimeList id",
+  "@panelfallMatchedById": {
+    "description": "Note on a Panelfall search result found through the manga's other trackers"
+  },
+  "panelfallRemoveFromLibrary": "Also remove it from my Panelfall library",
+  "@panelfallRemoveFromLibrary": {
+    "description": "Checkbox in the remove-tracking dialog for Panelfall"
+  }
 }

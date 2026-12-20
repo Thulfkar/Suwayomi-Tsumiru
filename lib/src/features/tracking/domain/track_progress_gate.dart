@@ -13,6 +13,8 @@ import '../../../utils/network/graphql_errors.dart';
 import '../../offline/data/offline_repository.dart';
 import '../controller/manga_track_records_controller.dart';
 import '../data/tracker_repository.dart';
+import '../panelfall/data/panelfall_api.dart';
+import '../panelfall/data/panelfall_repository.dart';
 import 'tracking_settings_providers.dart';
 
 typedef TrackRead = T Function<T>(ProviderListenable<T> provider);
@@ -103,6 +105,14 @@ Future<void> maybeTrackProgressOnReadFetch(
   }
   final recordsFuture =
       read(mangaTrackRecordsProvider(mangaId: mangaId).future);
+  final panelfallSync = PanelfallApi.isSupported
+      ? _syncPanelfall(
+          repo: read(panelfallRepositoryProvider),
+          apiKey: read(panelfallApiKeyProvider.future),
+          toast: toast,
+          mangaId: mangaId,
+        )
+      : Future<void>.value();
 
   final records = await AsyncValue.guard(() => recordsFuture);
   await _pushTrackProgressIfEnabled(
@@ -116,4 +126,29 @@ Future<void> maybeTrackProgressOnReadFetch(
     trackRecordCount: records.value?.length ?? 0,
     offlineCaptureActive: offlineCaptureActive,
   );
+  await panelfallSync;
+}
+
+/// Panelfall runs from the app rather than the server, so it syncs here.
+/// Unlinked manga and a missing key cost no Panelfall request.
+Future<void> _syncPanelfall({
+  required PanelfallRepository repo,
+  required Future<String?> apiKey,
+  required Toast? toast,
+  required int mangaId,
+}) async {
+  final result = await AsyncValue.guard(() async {
+    final key = await apiKey;
+    if (key == null) return null;
+    return repo.syncProgress(apiKey: key, mangaId: mangaId);
+  });
+  if (result.hasError) {
+    final e = result.error!;
+    // Reading offline is normal; Panelfall catches up on the next read.
+    if (e is! PanelfallException) {
+      final cause = e is OperationMessageException ? e.exception : e;
+      if (isConnectionError(cause)) return;
+    }
+  }
+  result.showToastOnError(toast, withMicrotask: true);
 }

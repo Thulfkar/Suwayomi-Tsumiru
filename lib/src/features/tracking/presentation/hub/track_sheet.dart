@@ -19,6 +19,9 @@ import '../../../../widgets/server_image.dart';
 import '../../controller/manga_track_records_controller.dart';
 import '../../data/graphql/__generated__/query.graphql.dart';
 import '../../data/tracker_repository.dart';
+import '../../panelfall/data/panelfall_api.dart';
+import '../../panelfall/domain/panelfall_sync.dart';
+import '../../panelfall/presentation/panelfall_track_card.dart';
 import 'widgets/track_editor.dart';
 import 'widgets/tracker_search.dart';
 
@@ -83,6 +86,15 @@ class TrackSheetContent extends ConsumerWidget {
     final loggedOutBound = trackers.where((t) => !t.isLoggedIn).where(
       (t) => records.any((r) => r.trackerId == t.id),
     ).toList();
+    // Panelfall can find the series straight from AniList/MAL ids.
+    final panelfallRefs = panelfallRefsFromTrackers(
+      records.map((r) => (
+        trackerName:
+            trackers.firstWhereOrNull((t) => t.id == r.trackerId)?.name ?? '',
+        remoteId: r.remoteId,
+      )),
+    ).join(',');
+    final showPanelfall = PanelfallApi.isSupported;
 
     // Android nav-bar padding is absent from MediaQuery here; convert FlutterView physical insets to logical px.
     final view = View.of(context);
@@ -120,7 +132,7 @@ class TrackSheetContent extends ConsumerWidget {
           const Divider(height: 1),
 
           if (loggedIn.isEmpty && loggedOutBound.isEmpty)
-            _EmptyLoginState()
+            const _EmptyLoginState()
           else ...[
             ...loggedIn.map((tracker) {
               final record = records
@@ -142,6 +154,13 @@ class TrackSheetContent extends ConsumerWidget {
               );
             }),
           ],
+
+          if (showPanelfall)
+            PanelfallTrackCard(
+              mangaId: mangaId,
+              mangaTitle: mangaTitle,
+              refs: panelfallRefs,
+            ),
 
           const SizedBox(height: 16),
         ],

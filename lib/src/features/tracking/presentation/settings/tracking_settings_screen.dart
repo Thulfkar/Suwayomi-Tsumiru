@@ -19,6 +19,8 @@ import '../../../settings/search/settings_search_registry.dart';
 import '../../../settings/widgets/settings_group_card/settings_group_card.dart';
 import '../../data/tracker_repository.dart';
 import '../../domain/tracking_settings_providers.dart';
+import '../../panelfall/data/panelfall_api.dart';
+import '../../panelfall/presentation/panelfall_settings_tile.dart';
 import 'widgets/settings_tracker_tile.dart';
 
 class TrackingSettingsScreen extends ConsumerWidget {
@@ -123,6 +125,14 @@ class TrackingSettingsScreen extends ConsumerWidget {
                                 .toList(),
                           ),
                   ),
+                  // Talks to Panelfall from this app, with a key kept on
+                  // this device, so it sits apart from the server's trackers.
+                  if (PanelfallApi.isSupported) ...[
+                    const SizedBox(height: 12),
+                    const SettingsGroupCard(
+                      children: [PanelfallSettingsTile()],
+                    ),
+                  ],
                 ],
               ),
             ),

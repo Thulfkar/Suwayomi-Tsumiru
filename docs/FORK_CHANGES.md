@@ -29,6 +29,30 @@ Files: `lib/src/features/statistics/**`, `more_screen.dart` (menu row),
 `router_config.dart` + `sub_routes/history_routes.dart` (`/more/statistics`
 route), `app_en.arb` (`stats*` strings), tests in `test/src/features/statistics/`.
 
+### Panelfall tracker (in the app, not the server)
+[Panelfall](https://panelfall.com/) has a reader API (needs Panelfall+), but
+the Suwayomi server has no Panelfall tracker, so Tsumiru talks to it directly.
+
+- **Key**: asked for the first time Panelfall is used (track sheet or
+  Settings → Tracking), checked with `/me`, then kept in secure storage on that
+  device only. No key is built into the app.
+- **Link**: picking a series stores `tsumiru_panelfall` in the manga's server
+  meta, so the link follows the server across devices. The search tries the
+  manga's AniList/MAL ids first (`/series/anilist:ID`), then the title.
+- **Sync**: after a chapter is read (same toggles as the server trackers),
+  the highest read whole chapter is PATCHed to `/library/{id}` when Panelfall
+  holds less. Want to read / no entry moves to Reading; other shelves stay.
+  Offline failures are silent.
+- **Edit**: shelf, score 1-10 and chapter on the track sheet card; Remove can
+  also delete the library entry.
+- Only syncs when reading in Tsumiru (other Suwayomi clients don't know about
+  it). Off on the web build because Panelfall's CORS policy is unknown.
+
+Files: `lib/src/features/tracking/panelfall/**`, `track_sheet.dart` (card),
+`tracking_settings_screen.dart` (tile), `track_progress_gate.dart` (sync after
+reading), `app_en.arb` (`panelfall*` strings), tests in
+`test/src/features/tracking/panelfall/`.
+
 ## Changes carried over from the v1.6.5 fork
 
 ### MangaUpdates integration
@@ -141,8 +165,11 @@ route), `app_en.arb` (`stats*` strings), tests in `test/src/features/statistics/
 - **Linux / macOS**: same as Windows minus FlareSolverr (switch shows as
   unavailable).
 - **iOS**: Upcoming tab and Statistics; MangaUpdates rows.
-- **Web**: MangaUpdates is off by design (no CORS); Statistics and Upcoming
-  should work.
+- **Web**: MangaUpdates and Panelfall are off by design (no CORS); Statistics
+  and Upcoming should work.
+- **Panelfall (all native platforms)**: log in with a key from the track
+  sheet, link a series, read a chapter and check the count on panelfall.com;
+  log out from Settings → Tracking.
 
 ## Every file the v1.6.5 fork changed
 
