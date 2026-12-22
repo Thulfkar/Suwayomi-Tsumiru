@@ -233,6 +233,10 @@ void main() {
     );
   });
 
+  test('suggestions only ever come from AniList', () {
+    expect([for (final p in recommendationProviders) p.name], ['AniList']);
+  });
+
   test('missing setup produces an empty result', () async {
     final setupContainer = ProviderContainer(
       retry: (_, _) => null,

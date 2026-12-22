@@ -6,6 +6,7 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -18,22 +19,14 @@ import '../../../tracking/controller/manga_track_records_controller.dart';
 import '../../../tracking/data/tracker_repository.dart';
 import '../../presentation/manga_details/controller/manga_details_controller.dart';
 import 'providers/anilist_provider.dart';
-import 'providers/comick_provider.dart';
-import 'providers/mangadex_provider.dart';
-import 'providers/mangaupdates_provider.dart';
-import 'providers/myanimelist_provider.dart';
 import 'recommendation_provider.dart';
 
 part 'recommendation_repository.g.dart';
 
-const _allProviders = <RecommendationProvider>[
-  AnilistProvider(),
-  MangaUpdatesCommunityProvider(),
-  MangaUpdatesSimilarProvider(),
-  MyAnimeListProvider(),
-  MangaDexProvider(),
-  ComickProvider(),
-];
+/// The only sites suggestions come from. MangaUpdates, MyAnimeList, MangaDex and
+/// ComicK are left out on purpose: a title AniList doesn't know shows none.
+@visibleForTesting
+const recommendationProviders = <RecommendationProvider>[AnilistProvider()];
 
 Duration? _noRecommendationRetry(int retryCount, Object error) => null;
 
@@ -67,7 +60,9 @@ recommendationSetup(Ref ref, int mangaId) async {
   );
   return (
     ctx: ctx,
-    providers: _allProviders.where((p) => appliesOnPlatform(p, ctx)).toList(),
+    providers: recommendationProviders
+        .where((p) => appliesOnPlatform(p, ctx))
+        .toList(),
   );
 }
 

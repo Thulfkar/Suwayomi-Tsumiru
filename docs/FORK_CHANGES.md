@@ -145,6 +145,11 @@ Files: `tracking/presentation/bulk/bulk_track_sheet.dart`,
 - AniList recommendations pick the search result whose title or synonym
   matches exactly (or the single containing match), so a sequel's or
   spin-off's recommendations aren't mixed in (`anilist_provider.dart`).
+- Suggestions come from AniList only. MangaUpdates, MyAnimeList, MangaDex and
+  ComicK are no longer asked (`recommendation_repository.dart`); their provider
+  files stay so upstream changes keep merging. Panelfall should go first once
+  its API offers similar titles (checked 2026-12-22: it doesn't, and the site
+  answers apps with a bot check).
 
 ### Builds without self-update
 - `TSUMIRU_GOOGLE_PLAY` defaults to **true**, so this fork never offers to
